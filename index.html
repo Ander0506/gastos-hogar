@@ -408,6 +408,8 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 .reg-r .int-l { grid-column: 1 / 4; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
 .reg-r .int-l .money-in { max-width: 160px; height: 32px; font-size: 13px; }
 .reg-r .int-l small { order: -1; margin-right: auto; padding-left: 2px; }
+.reg-r .dnote { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 12.5px; color: var(--muted); margin-top: -2px; padding-left: 2px; }
+.reg-r .dnote b { color: var(--ink-2); font-weight: 600; }
 /* Registrar: pagos con ahorros */
 .pago-r { display: grid; grid-template-columns: 96px 110px 1fr 140px 34px; gap: 10px; align-items: center; padding: 8px 18px; border-top: 1px solid color-mix(in srgb, var(--grid) 60%, transparent); font-size: 13.5px; }
 .pago-r .f, .pago-r .b { color: var(--ink-2); }
@@ -1740,7 +1742,16 @@ function renderDebts() {
     rows.push(['Intereses pagados', s.ti ? money(s.ti) + (s.nSin ? ` <small>en ${n - s.nSin} de ${n} cuotas</small>` : s.nEst ? ` <small>${s.nEst} estimados</small>` : '') : '<span class="mut">sin dato</span>']);
     if (s.to) rows.push(['Seguros y otros cargos', money(s.to)]);
     if (s.ta) rows.push(['Abonos a capital', `${money(s.ta)} <small>(${s.ab})</small>`]);
+    if (s.ext) rows.push(['Pagado de más en cuotas', `${money(s.ext)} <small>(${s.nExt} ${s.nExt === 1 ? 'mes' : 'meses'}) · a capital</small>`]);
+    if (s.tah) rows.push(['Pagado con ahorros', money(s.tah)]);
     if (P) rows.push(['Saldo pendiente', money(s.saldo) + (exact ? '' : ' <small>aprox.</small>')]);
+    const pr = s.proy, ap = exact ? '' : '~';
+    if (pr?.modo === 'plazo') {
+      rows.push(['Cuotas que faltan', `${ap}${pr.rest} <small>de ${money(+c.cuotaFija)} · termina ${pr.fin}</small>`]);
+      if (pr.menos) rows.push(['Cuotas que se ahorran', `${pr.menos} <small>frente al plan de ${N}</small>`]);
+    }
+    if (pr?.modo === 'cuota') rows.push(['Cuota desde ahora', `${ap}${money(pr.cuota)} <small>antes ${money(+c.cuotaFija)} · ${pr.rest} cuotas</small>`]);
+    if (pr?.noCubre) rows.push(['Cuotas que faltan', '<span class="mut">la cuota fija no alcanza a cubrir los intereses</span>']);
     // tasa actual e historial
     const ts = tasasDe(c), tn = ts.at(-1);
     if (tn) rows.push(['Tasa' + (c.tasaTipo === 'variable' ? ' actual' : ' fija'), `${fPct(tEA(tn))} E.A. <small>· ${fPct(tMensual(tn))} mes</small>`]);
@@ -1754,7 +1765,7 @@ function renderDebts() {
     }
     return `<div class="card debt"><div class="k">${esc(c.nombre)}</div>${fechas}
       <div class="lab">Total pagado</div><div class="big">${money(total)}</div>
-      <div class="lab">${n ? `desde ${mk(s.first)} · ${n} ${n === 1 ? 'pago' : 'pagos'}${N ? ` de ${N} · ${N > n ? `faltan ${N - n}` : 'completos'}` : ''}${s.antes ? ` <span title="${esc(`Antes de ${mk(s.antes.hasta)} no hay meses en la app; esos ${s.antes.cuotas} pagos vienen de un extracto: ${money(+s.antes.pagado || 0)}`)}">(${s.antes.cuotas} de un extracto)</span>` : ''}` : 'Sin cuotas registradas'}</div>
+      <div class="lab">${n ? `desde ${mk(s.first)} · ${n} ${n === 1 ? 'pago' : 'pagos'}${N ? ` de ${N}` : ''}${s.proy?.modo === 'plazo' ? ` · faltan ${exact ? '' : '~'}${s.proy.rest}` : s.proy?.pagada ? ' · pagada' : N ? ` · ${N > n ? `faltan ${N - n}` : 'completos'}` : ''}${s.antes ? ` <span title="${esc(`Antes de ${mk(s.antes.hasta)} no hay meses en la app; esos ${s.antes.cuotas} pagos vienen de un extracto: ${money(+s.antes.pagado || 0)}`)}">(${s.antes.cuotas} de un extracto)</span>` : ''}` : 'Sin cuotas registradas'}</div>
       ${P ? `<div class="meter" title="Capital pagado del préstamo"><i style="width:${Math.min(100, s.cap / P * 100)}%"></i></div><div class="lab">${pct(Math.min(1, s.cap / P))} del préstamo de ${money(P)}</div>` : N ? `<div class="meter" title="Cuotas pagadas"><i style="width:${Math.min(100, n / N * 100)}%"></i></div>` : ''}
       <div class="rows">${rows.map(r => `<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>${hist}</div>`;
   }).join('');
@@ -1916,12 +1927,17 @@ function renderReg() {
         : `<output class="share${k === 't' ? ' total' : ''}" data-o="${k}" aria-label="${esc(lbl[k])} ${esc(c.nombre)}" title="${esc(why[k])}">${val ? num(val) : '—'}</output>`) + '</label>';
       const deuda = debtIds.has(c.grupo), it = deuda ? S.data.intereses.find(x => x.id === intId(c.id, key)) : null;
       const est = deuda && !it ? debtSched(c).estimar(key) : null, iv = it ? +it.valor : est, ot = +it?.otros || 0;
-      const intCell = deuda ? `<label class="int-l"><span>De esto, intereses${est != null ? ' <em title="Saldo × tasa del mes. Escribe el valor del extracto si es otro.">(estimado)</em>' : ''}</span><input class="money-in int" data-k="i|${c.id}" value="${it ? num(it.valor) || '0' : ''}" placeholder="${est != null ? '≈ ' + num(est) : 'Opcional'}" inputmode="numeric" aria-label="Intereses de ${esc(c.nombre)}">${iv != null && a + m ? `<small>capital ${est != null ? '≈ ' : ''}${money(Math.max(0, a + m - iv - ot))}${ot ? ` · seguros y otros ${money(ot)}` : ''}</small>` : ''}</label>` : '';
+      const pa = deuda ? sum(S.data.pagosAhorro.filter(x => x.deuda === c.id && (x.fecha || '').startsWith(key)).map(x => +x.valor || 0)) : 0, pt = a + m + pa, CF = +c.cuotaFija || 0;
+      const intCell = deuda ? `<label class="int-l"><span>De esto, intereses${est != null ? ' <em title="Saldo × tasa del mes. Escribe el valor del extracto si es otro.">(estimado)</em>' : ''}</span><input class="money-in int" data-k="i|${c.id}" value="${it ? num(it.valor) || '0' : ''}" placeholder="${est != null ? '≈ ' + num(est) : 'Opcional'}" inputmode="numeric" aria-label="Intereses de ${esc(c.nombre)}">${iv != null && pt ? `<small>capital ${est != null ? '≈ ' : ''}${money(Math.max(0, pt - iv - ot))}${ot ? ` · seguros y otros ${money(ot)}` : ''}</small>` : ''}</label>` : '';
+      // cuota fija, lo pagado de más (va a capital) y lo pagado con un ahorro
+      const ligado = deuda && S.data.bolsillos.some(b => b.deuda === c.id);
+      const dn = deuda ? [pa ? `<b>${money(pa)}</b> pagado con ahorros` : '', CF && pt > CF ? `<b>${money(pt - CF)}</b> de más → capital` : CF && pt && pt < CF ? `faltan ${money(CF - pt)} para la cuota de ${money(CF)}` : CF ? `cuota ${money(CF)}` : ''].filter(Boolean) : [];
+      const dnote = dn.length || ligado ? `<div class="dnote"><span>${dn.join(' · ')}</span>${ligado || S.data.bolsillos.length && pa ? `<button class="link" data-pagodeuda="${c.id}">Pagar con ahorro</button>` : ''}</div>` : '';
       h += `<div class="reg-r m-${md === 'reparto' ? 'rep' : 'cada'}${deuda ? ' is-debt' : ''}${chg.cells.has(key + '|' + c.id) || chg.items.has('intereses|' + intId(c.id, key)) ? ' changed' : ''}"><span class="n" title="${esc(c.nombre)}">${esc(c.nombre)}${c.archivada ? '<small>archivada</small>' : ''}</span>
         <span class="pill${md === 'reparto' ? '' : ' alt'}" title="${esc(modoTitle(c))}">${esc(modoTxt(c))}</span>
         ${cell('t', a + m)}${cell('a', a)}${cell('m', m)}
         <span class="prev" data-copy="${c.id}" title="Clic para copiar este valor">${pv ? money(pv) : '—'}</span>
-        <button class="x" data-clear="${c.id}" title="Borrar el valor de este mes" ${a + m ? '' : 'style="visibility:hidden"'}>×</button>${intCell}</div>`;
+        <button class="x" data-clear="${c.id}" title="Borrar el valor de este mes" ${a + m ? '' : 'style="visibility:hidden"'}>×</button>${intCell}${dnote}</div>`;
     }
     if (g.id !== '__none') h += `<div class="addcat"><button class="link" data-addcat="${g.id}">+ Agregar categoría a ${esc(g.nombre)}</button></div>`;
     h += '</div>';
@@ -1955,24 +1971,38 @@ const tasasDe = c => (c.tasas || []).filter(t => +t.valor > 0).sort((a, b) => (a
 function tasaEn(c, k) { const ts = tasasDe(c); if (!ts.length) return null; let t = ts[0]; for (const x of ts) if ((x.desde || '') <= k) t = x; return t; }
 /* Recorre la deuda mes a mes: cuota registrada, intereses (anotados o estimados con saldo × tasa del mes), capital y saldo */
 function debtSched(c) {
-  const d = S.data, from = c.inicio || '', P = +c.prestamo || 0;
-  const cuota = k => (+d.registros[k]?.[c.id]?.anderson || 0) + (+d.registros[k]?.[c.id]?.merlis || 0);
+  const d = S.data, from = c.inicio || '', P = +c.prestamo || 0, CF = +c.cuotaFija || 0;
+  // lo pagado en el mes: lo registrado + lo que salió de un bolsillo de ahorro para esta deuda
+  const ahM = {}; for (const x of d.pagosAhorro) if (x.deuda === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from) { const m = x.fecha.slice(0, 7); ahM[m] = (ahM[m] || 0) + +x.valor; }
+  const cuota = k => (+d.registros[k]?.[c.id]?.anderson || 0) + (+d.registros[k]?.[c.id]?.merlis || 0) + (ahM[k] || 0);
   const recs = Object.fromEntries(d.intereses.filter(x => x.cat === c.id).map(x => [x.mes, x]));
   const A = c.antes || null;   // resumen de lo pagado antes de que la app tuviera registros (de un extracto)
   const abM = {}; for (const x of d.abonos) if (x.cat === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from) { const m = x.fecha.slice(0, 7); abM[m] = (abM[m] || 0) + +x.valor; }
-  const months = [...new Set([...Object.keys(d.registros).filter(k => k >= from && cuota(k) > 0), ...Object.keys(abM)])].sort();
+  const months = [...new Set([...Object.keys(d.registros).filter(k => k >= from && cuota(k) > 0), ...Object.keys(ahM), ...Object.keys(abM)])].sort();
   let saldo = P - (A ? +A.capital || 0 : 0); const rows = [];
   for (const k of months) {
     const cu = cuota(k), ab = abM[k] || 0, t = tasaEn(c, k), rec = recs[k], ot = +rec?.otros || 0;
     let it = rec ? +rec.valor || 0 : null, est = false;
     if (it == null && cu > 0 && P && t) { it = Math.min(cu, Math.round(Math.max(0, saldo) * tMensual(t))); est = true; }
     const cap = cu - (it || 0) - ot + ab; if (P) saldo -= cap;
-    rows.push({ k, cuota: cu, int: it, otros: ot, est, ab, cap, saldo });
+    rows.push({ k, cuota: cu, aho: ahM[k] || 0, extra: CF ? Math.max(0, cu - CF) : 0, int: it, otros: ot, est, ab, cap, saldo });
   }
-  const R = rows.filter(r => r.cuota > 0);
-  return { rows, n: R.length + (A ? +A.cuotas || 0 : 0), first: A?.desde || R[0]?.k, antes: A,
+  const R = rows.filter(r => r.cuota > 0), n = R.length + (A ? +A.cuotas || 0 : 0);
+  /* Con la cuota fija del banco, lo pagado de más ya bajó el saldo. Proyección desde el saldo de hoy:
+     «plazo» → misma cuota, menos cuotas (como ICETEX) · «cuota» → mismas cuotas restantes, cuota más baja */
+  let proy = null; const tn = tasasDe(c).at(-1);
+  if (CF && P && tn) {
+    const S0 = Math.max(0, saldo), i = tMensual(tn), ot = [...rows].reverse().find(r => r.otros)?.otros || 0, C = CF - ot, N = +c.cuotas || 0;
+    const fin = m => { const [y, mo] = (R.at(-1)?.k || todayKey()).split('-').map(Number), x = new Date(y, mo - 1 + m, 1); return `${MES3[x.getMonth()]} ${x.getFullYear()}`; };
+    if (S0 <= 0) proy = { pagada: true };
+    else if (c.abonoModo === 'cuota') { const rest = N - n; if (rest > 0) proy = { modo: 'cuota', rest, fin: fin(rest), cuota: Math.round(S0 * i / (1 - Math.pow(1 + i, -rest)) + ot) }; }
+    else if (C <= S0 * i) proy = { noCubre: true };
+    else { const rest = Math.ceil(-Math.log(1 - S0 * i / C) / Math.log(1 + i)); proy = { modo: 'plazo', rest, fin: fin(rest), menos: N && N - n > rest ? N - n - rest : 0 }; }
+  }
+  return { rows, n, first: A?.desde || R[0]?.k, antes: A, proy,
     tc: sum(R.map(r => r.cuota)) + (A ? +A.pagado || 0 : 0), ti: sum(R.map(r => r.int || 0)) + (A ? +A.intereses || 0 : 0), to: sum(R.map(r => r.otros)) + (A ? +A.otros || 0 : 0),
     nEst: R.filter(r => r.est).length, nSin: R.filter(r => r.int == null).length,
+    ext: sum(R.map(r => r.extra)), nExt: R.filter(r => r.extra > 0).length, tah: sum(R.map(r => r.aho)),
     ta: sum(rows.map(r => r.ab)), cap: sum(rows.map(r => r.cap)) + (A ? +A.capital || 0 : 0), saldo: P ? Math.max(0, saldo) : null, ab: d.abonos.filter(x => x.cat === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from).length,
     // intereses estimados de un mes: saldo que quedaba antes de ese mes × tasa de ese mes
     estimar(k) { const t = tasaEn(c, k); if (!P || !t || k < from) return null; let s = P - (A ? +A.capital || 0 : 0); for (const r of rows) if (r.k < k) s = r.saldo; return Math.round(Math.max(0, s) * tMensual(t)); } };
@@ -1996,20 +2026,31 @@ async function pagoForm(pre = {}) {
     <div class="two"><label>Valor<input id="pfV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="pfF" value="${esc(pre.fecha || todayIso())}"></label></div>
     <div id="pfNext"></div>
     <p class="hint">Se resta del bolsillo y no cuenta como gasto del mes (esa plata ya se contó al ahorrarla).</p></div>`, 'Agregar');
-  const B = () => bs.find(b => b.id === $('#pfB').value);
-  const venc = () => { const s = $('#pfS'); return s && s.value !== '__otro' ? S.data.vencimientos.find(v => v.id === s.value) : null; };
+  const B = () => bs.find(b => b.id === $('#pfB').value), ds = debtCats().filter(c => !c.archivada);
+  const venc = () => { const s = $('#pfS'); return s && !/^(__otro|d:)/.test(s.value) ? S.data.vencimientos.find(v => v.id === s.value) || null : null; };
+  const deuda = () => { const s = $('#pfS'); return s && s.value.startsWith('d:') ? ds.find(c => c.id === s.value.slice(2)) || null : null; };
   const drawNext = () => {
-    const v = venc(), box = $('#pfNext'); if (!v) { box.innerHTML = ''; return; }
+    const v = venc(), dc = deuda(), box = $('#pfNext');
+    if (dc) {
+      const CF = +dc.cuotaFija || 0, vi = $('#pfV');
+      if (CF && !parseMoney(vi.value)) vi.value = num(CF);
+      box.innerHTML = `<p class="hint">Cuenta como pago de <b>${esc(dc.nombre)}</b> en el mes de la fecha, igual que si lo registraran en la deuda.${CF ? ` La cuota fija es ${money(CF)}; lo que pase de ahí va a capital.` : ''}</p>`;
+      return;
+    }
+    if (!v) { box.innerHTML = ''; return; }
     const cur = vencActual(v), next = cur ? plusYear(cur.fecha) : plusYear($('#pfF').value || todayIso());
     box.innerHTML = `<label>Próximo vencimiento de ${esc(v.tipo)}<input type="date" id="pfN" value="${pre.next || next}"></label><p class="hint">${cur ? `Se marcará como pagado el vencimiento del <b>${fIso(cur.fecha)}</b>` : 'No tiene un vencimiento pendiente'} y se agregará esta fecha en Vencimientos del carro.</p>`;
   };
   const drawMot = () => {
     const b = B(), box = $('#pfMot');
-    const usados = [...new Set(S.data.pagosAhorro.filter(x => x.bolsillo === b.id && !x.venc).map(x => x.motivo).filter(Boolean))];
+    const usados = [...new Set(S.data.pagosAhorro.filter(x => x.bolsillo === b.id && !x.venc && !x.deuda).map(x => x.motivo).filter(Boolean))];
     const libre = `<input type="text" id="pfM" placeholder="Escribe el motivo" value="${esc(pre.motivo || '')}" list="pfML"><datalist id="pfML">${usados.map(u => `<option value="${esc(u)}">`).join('')}</datalist>`;
-    if (b.carro && S.data.vencimientos.length) {
-      const vs = S.data.vencimientos, sel = pre.venc || (pre.motivo ? '__otro' : vs[0].id);
-      box.innerHTML = `<label>Motivo<select id="pfS">${vs.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.tipo)}</option>`).join('')}<option value="__otro" ${sel === '__otro' ? 'selected' : ''}>Otro motivo…</option></select></label><label id="pfOtro" ${sel === '__otro' ? '' : 'hidden'}>¿Cuál?${libre}</label>`;
+    const vs = b.carro ? S.data.vencimientos : [];
+    if (vs.length || ds.length) {
+      const dd = pre.deuda || (b.deuda && ds.some(c => c.id === b.deuda) && !pre.venc && !pre.motivo ? b.deuda : '');
+      const sel = dd ? 'd:' + dd : pre.venc || (pre.motivo || !vs.length ? '__otro' : vs[0].id);
+      const op = (val, txt) => `<option value="${val}" ${val === sel ? 'selected' : ''}>${esc(txt)}</option>`;
+      box.innerHTML = `<label>Motivo<select id="pfS">${vs.length ? `<optgroup label="Carro">${vs.map(v => op(v.id, v.tipo)).join('')}</optgroup>` : ''}${ds.length ? `<optgroup label="Cuota de una deuda">${ds.map(c => op('d:' + c.id, 'Cuota ' + c.nombre)).join('')}</optgroup>` : ''}${op('__otro', 'Otro motivo…')}</select></label><label id="pfOtro" ${sel === '__otro' ? '' : 'hidden'}>¿Cuál?${libre}</label>`;
       $('#pfS').onchange = () => { $('#pfOtro').hidden = $('#pfS').value !== '__otro'; drawNext(); };
     } else box.innerHTML = `<label>Motivo${libre}</label>`;
     drawNext();
@@ -2017,10 +2058,10 @@ async function pagoForm(pre = {}) {
   $('#pfB').onchange = () => { pre = {}; drawMot(); };
   drawMot();
   if ((await r0) !== 'ok') return;
-  const b = B(), v = venc(), valor = parseMoney($('#pfV').value) || 0, fecha = $('#pfF').value, motivo = v ? v.tipo : ($('#pfM')?.value || '').trim(), next = $('#pfN')?.value || '';
-  const vals = { bolsillo: b.id, valor, fecha, motivo: v ? '' : motivo, venc: v?.id, next };
+  const b = B(), v = venc(), dc = deuda(), valor = parseMoney($('#pfV').value) || 0, fecha = $('#pfF').value, motivo = v ? v.tipo : dc ? 'Cuota ' + dc.nombre : ($('#pfM')?.value || '').trim(), next = $('#pfN')?.value || '';
+  const vals = { bolsillo: b.id, valor, fecha, motivo: v || dc ? '' : motivo, venc: v?.id, deuda: dc?.id, next };
   if (!valor || !fecha || !motivo) { toast(!valor ? 'Falta el valor' : !fecha ? 'Falta la fecha' : 'Falta el motivo'); return pagoForm(vals); }
-  const ops = [{ t: 'upsert', col: 'pagosAhorro', item: { id: Store.uid('pago'), bolsillo: b.id, fecha, valor, motivo, ...(v ? { venc: v.id } : {}) } }];
+  const ops = [{ t: 'upsert', col: 'pagosAhorro', item: { id: Store.uid('pago'), bolsillo: b.id, fecha, valor, motivo, ...(v ? { venc: v.id } : {}), ...(dc ? { deuda: dc.id } : {}) } }];
   if (v) {
     const it = Store.clone(v), cur = vencActual(it);
     it.fechas = (it.fechas || []).filter(f => f.fecha || f.nota);
@@ -2088,12 +2129,14 @@ const FIELDS = {
   bolsillos: [{ k: 'nombre', label: 'Bolsillo' }, { k: 'saldo', label: 'Saldo de partida', type: 'money', w: '160px' },
     { k: 'categoria', label: 'Se alimenta de', type: 'select', w: '180px', opts: () => [['', 'Nada (saldo fijo)'], ...ahorroCats().map(c => [c.id, c.nombre])] },
     { k: 'desde', label: 'Aportes desde', type: 'month', w: '160px' },
-    { k: 'carro', label: 'Ligado al carro', type: 'switch', w: '120px', title: 'Al pagar con este bolsillo, el motivo se elige de los vencimientos del carro y se actualiza la fecha' }],
+    { k: 'carro', label: 'Ligado al carro', type: 'switch', w: '120px', title: 'Al pagar con este bolsillo, el motivo se elige de los vencimientos del carro y se actualiza la fecha' },
+    { k: 'deuda', label: 'Paga la deuda', type: 'select', w: '170px', opts: () => [['', 'Ninguna'], ...debtCats().map(c => [c.id, c.nombre])] }],
   deudas: [{ k: 'prestamo', label: 'Valor del préstamo (o saldo de hoy)', type: 'money', ph: 'Opcional' }, { k: 'cuotas', label: 'Número de cuotas', type: 'int', ph: 'Opcional' },
+    { k: 'cuotaFija', label: 'Cuota fija del banco', type: 'money', ph: 'Opcional' }, { k: 'abonoModo', label: 'Lo que paguen de más', type: 'select', opts: () => [['plazo', 'Reduce el número de cuotas'], ['cuota', 'Reduce el valor de la cuota']] },
     { k: 'inicio', label: 'Contar desde', type: 'month' }, { k: 'corte', label: 'Día de corte', type: 'int', max: 31, ph: 'Ej. 15' }, { k: 'pago', label: 'Día límite de pago', type: 'int', max: 31, ph: 'Ej. 5' },
     { k: 'tasaTipo', label: 'Tipo de tasa', type: 'select', opts: () => [['fija', 'Fija'], ['variable', 'Variable']] }],
   abonos: [{ k: 'cat', label: 'Deuda', type: 'select', w: '200px', opts: () => debtCats().map(c => [c.id, c.nombre]) }, { k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota', ph: 'Opcional' }],
-  pagosAhorro: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '150px' }, { k: 'bolsillo', label: 'Bolsillo', type: 'select', w: '150px', opts: () => S.data.bolsillos.map(b => [b.id, b.nombre]) }, { k: 'motivo', label: 'Motivo' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }],
+  pagosAhorro: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '150px' }, { k: 'bolsillo', label: 'Bolsillo', type: 'select', w: '150px', opts: () => S.data.bolsillos.map(b => [b.id, b.nombre]) }, { k: 'motivo', label: 'Motivo' }, { k: 'deuda', label: 'Va a la deuda', type: 'select', w: '160px', opts: () => [['', '—'], ...debtCats().map(c => [c.id, c.nombre])] }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }],
   cdat: [{ k: 'inicio', label: 'Fecha inicial', type: 'date', w: '160px' }, { k: 'fin', label: 'Fecha final', type: 'date', w: '160px' }, { k: 'capital', label: 'Capital', type: 'money' }, { k: 'rendimiento', label: 'Rendimiento', type: 'money' }],
   consignaciones: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota' }]
 };
@@ -2109,14 +2152,14 @@ function renderCfg() {
   }
   if (t === 'grupos') h = `<h3>Grupos (secciones de Registrar)</h3><p class="sub"><b>Cómo se registra</b> es la regla de todo el grupo: <b>Total con reparto</b> (servicios, deudas) o <b>Cada uno su valor</b> (ahorros, suscripciones). Cada categoría puede cambiarla en la pestaña Categorías. Apaga <b>Cuenta como gasto</b> en grupos como Ahorros: se muestran aparte y no inflan el gasto del mes. La <b>meta o presupuesto</b> es mensual para el hogar: en un grupo de gasto es el tope que no quieren pasar; en uno de ahorro, lo que quieren alcanzar. El orden define colores y listas; para eliminar un grupo primero mueve o elimina sus categorías.</p>` + table('grupos', sortedGroups(), FIELDS.grupos, { order: true });
   if (t === 'personas') h = `<h3>Personas</h3><p class="sub">Por ahora la app maneja a las dos personas del hogar. El ingreso alimenta el indicador «¿Cuánto queda?».</p>` + table('personas', d.personas, FIELDS.personas, { noAdd: true, noDel: true });
-  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo: <b>saldo de partida</b> + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
+  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo: <b>saldo de partida</b> + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola. <b>Paga la deuda</b>: al pagar con él, se propone la cuota de esa deuda (ej. el ahorro de la casa paga la cuota de la casa), y en Registrar aparece «Pagar con ahorro» junto a la deuda.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
     + `<div class="pk-now">${S.model.pockets.map(p => `<span><b>${esc(p.name)}</b> hoy: ${money(p.value)}</span>`).join('')}</div>`;
   if (t === 'pagosAhorro') h = `<h3>Pagos con ahorros</h3><p class="sub">Todo lo que se ha pagado con un bolsillo. Se agregan desde Registrar (o con el botón de abajo); aquí se pueden corregir o eliminar. Eliminar un pago no cambia los vencimientos del carro.</p>`
     + (d.pagosAhorro.length ? table('pagosAhorro', [...d.pagosAhorro].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.pagosAhorro, { noAdd: true }) : '<p class="sub">Aún no hay pagos.</p>')
     + `<div style="margin-top:12px"><button class="btn" data-pago>+ Pagar algo con un ahorro</button></div>`;
   if (t === 'deudas') {
     const cs = debtCats();
-    h = `<h3>Deudas</h3><p class="sub">Son las categorías de los grupos marcados como <b>Es de deudas</b> (pestaña Grupos). En el panel cada una muestra el <b>total pagado</b> en todo el tiempo. Lo demás es opcional: con el <b>valor del préstamo</b> se ve el capital pagado y el saldo aproximado; con el <b>número de cuotas</b>, cuántas faltan. <b>Contar desde</b> marca desde qué mes se cuenta. Si la deuda ya venía corriendo y no tienen los intereses de las cuotas viejas, pongan como valor del préstamo <b>lo que deben hoy</b> y en Contar desde <b>este mes</b>: así el capital y el saldo salen exactos de aquí en adelante. Con la <b>tasa</b> y el valor del préstamo, la app estima los intereses de cada cuota (saldo × tasa del mes) y los propone en Registrar; si el extracto dice otro valor, escríbanlo ahí. Con el <b>día de corte</b> y el <b>día límite de pago</b>, el panel avisa cuando se acercan.</p>`
+    h = `<h3>Deudas</h3><p class="sub">Son las categorías de los grupos marcados como <b>Es de deudas</b> (pestaña Grupos). En el panel cada una muestra el <b>total pagado</b> en todo el tiempo. Lo demás es opcional: con el <b>valor del préstamo</b> se ve el capital pagado y el saldo aproximado; con el <b>número de cuotas</b>, cuántas faltan. <b>Contar desde</b> marca desde qué mes se cuenta. Si la deuda ya venía corriendo y no tienen los intereses de las cuotas viejas, pongan como valor del préstamo <b>lo que deben hoy</b> y en Contar desde <b>este mes</b>: así el capital y el saldo salen exactos de aquí en adelante. Con la <b>tasa</b> y el valor del préstamo, la app estima los intereses de cada cuota (saldo × tasa del mes) y los propone en Registrar; si el extracto dice otro valor, escríbanlo ahí. Con el <b>día de corte</b> y el <b>día límite de pago</b>, el panel avisa cuando se acercan. Con la <b>cuota fija del banco</b>, lo que registren por encima de ella se cuenta como pagado de más y va a capital; con la tasa y el valor del préstamo, el panel recalcula cuántas cuotas faltan (si el banco <b>reduce el número de cuotas</b>, como ICETEX) o cuánto queda la cuota (si <b>reduce el valor de la cuota</b>). Una cuota también se puede pagar con un bolsillo de ahorro: suma a la deuda como si la hubieran registrado, pero no cuenta como gasto del mes.</p>`
       + (cs.length ? cs.map(debtCfgCard).join('') : '<p class="sub">Ningún grupo está marcado como de deudas.</p>')
       + `<h3 style="margin-top:26px">Abonos extra a capital</h3><p class="sub">Pagos por fuera de la cuota mensual. Suman al total pagado y al capital de la deuda, pero no al gasto del mes.</p>`
       + (cs.length ? table('abonos', [...d.abonos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.abonos) : '');
@@ -2308,6 +2351,13 @@ $('#regBody').addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]'), cl = e.target.closest('[data-clear]'), ad = e.target.closest('[data-addcat]');
   if (ad) return addCategory(ad.dataset.addcat);
   if (e.target.closest('[data-pago]')) return pagoForm();
+  const pd = e.target.closest('[data-pagodeuda]');
+  if (pd) {
+    const c = S.data.categorias.find(x => x.id === pd.dataset.pagodeuda), key = S.model.months[S.mi].key, r = S.data.registros[key]?.[c.id] || {};
+    const pagado = (+r.anderson || 0) + (+r.merlis || 0) + sum(S.data.pagosAhorro.filter(x => x.deuda === c.id && (x.fecha || '').startsWith(key)).map(x => +x.valor || 0));
+    const fecha = key === todayKey() ? todayIso() : `${key}-${String(Math.min(+c.pago || 1, 28)).padStart(2, '0')}`;
+    return pagoForm({ deuda: c.id, bolsillo: S.data.bolsillos.find(b => b.deuda === c.id)?.id, fecha, valor: Math.max(0, (+c.cuotaFija || 0) - pagado) || undefined });
+  }
   const dp = e.target.closest('[data-delpago]');
   if (dp) {
     const x = S.data.pagosAhorro.find(p => p.id === dp.dataset.delpago); if (!x) return;
