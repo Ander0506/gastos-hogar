@@ -1738,6 +1738,7 @@ function renderDebts() {
     const rows = [];
     if (s.ti || P) rows.push(['Capital pagado', money(s.cap) + aprox]);
     rows.push(['Intereses pagados', s.ti ? money(s.ti) + (s.nSin ? ` <small>en ${n - s.nSin} de ${n} cuotas</small>` : s.nEst ? ` <small>${s.nEst} estimados</small>` : '') : '<span class="mut">sin dato</span>']);
+    if (s.to) rows.push(['Seguros y otros cargos', money(s.to)]);
     if (s.ta) rows.push(['Abonos a capital', `${money(s.ta)} <small>(${s.ab})</small>`]);
     if (P) rows.push(['Saldo pendiente', money(s.saldo) + (exact ? '' : ' <small>aprox.</small>')]);
     // tasa actual e historial
@@ -1753,7 +1754,7 @@ function renderDebts() {
     }
     return `<div class="card debt"><div class="k">${esc(c.nombre)}</div>${fechas}
       <div class="lab">Total pagado</div><div class="big">${money(total)}</div>
-      <div class="lab">${n ? `desde ${mk(s.first)} · ${n} ${n === 1 ? 'cuota' : 'cuotas'}${N ? ` de ${N} · ${N > n ? `faltan ${N - n}` : 'completas'}` : ''}` : 'Sin cuotas registradas'}</div>
+      <div class="lab">${n ? `desde ${mk(s.first)} · ${n} ${n === 1 ? 'pago' : 'pagos'}${N ? ` de ${N} · ${N > n ? `faltan ${N - n}` : 'completos'}` : ''}${s.antes ? ` <span title="${esc(`Antes de ${mk(s.antes.hasta)} no hay meses en la app; esos ${s.antes.cuotas} pagos vienen de un extracto: ${money(+s.antes.pagado || 0)}`)}">(${s.antes.cuotas} de un extracto)</span>` : ''}` : 'Sin cuotas registradas'}</div>
       ${P ? `<div class="meter" title="Capital pagado del préstamo"><i style="width:${Math.min(100, s.cap / P * 100)}%"></i></div><div class="lab">${pct(Math.min(1, s.cap / P))} del préstamo de ${money(P)}</div>` : N ? `<div class="meter" title="Cuotas pagadas"><i style="width:${Math.min(100, n / N * 100)}%"></i></div>` : ''}
       <div class="rows">${rows.map(r => `<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>${hist}</div>`;
   }).join('');
@@ -1914,8 +1915,8 @@ function renderReg() {
         ? `<input class="money-in${k === 't' ? ' total' : ''}" data-k="${k}|${c.id}" value="${num(val)}" placeholder="${ph[k] ? num(ph[k]) : '0'}" inputmode="numeric" aria-label="${esc(lbl[k])} ${esc(c.nombre)}">`
         : `<output class="share${k === 't' ? ' total' : ''}" data-o="${k}" aria-label="${esc(lbl[k])} ${esc(c.nombre)}" title="${esc(why[k])}">${val ? num(val) : '—'}</output>`) + '</label>';
       const deuda = debtIds.has(c.grupo), it = deuda ? S.data.intereses.find(x => x.id === intId(c.id, key)) : null;
-      const est = deuda && !it ? debtSched(c).estimar(key) : null, iv = it ? +it.valor : est;
-      const intCell = deuda ? `<label class="int-l"><span>De esto, intereses${est != null ? ' <em title="Saldo × tasa del mes. Escribe el valor del extracto si es otro.">(estimado)</em>' : ''}</span><input class="money-in int" data-k="i|${c.id}" value="${it ? num(it.valor) : ''}" placeholder="${est != null ? '≈ ' + num(est) : 'Opcional'}" inputmode="numeric" aria-label="Intereses de ${esc(c.nombre)}">${iv != null && a + m ? `<small>capital ${est != null ? '≈ ' : ''}${money(Math.max(0, a + m - iv))}</small>` : ''}</label>` : '';
+      const est = deuda && !it ? debtSched(c).estimar(key) : null, iv = it ? +it.valor : est, ot = +it?.otros || 0;
+      const intCell = deuda ? `<label class="int-l"><span>De esto, intereses${est != null ? ' <em title="Saldo × tasa del mes. Escribe el valor del extracto si es otro.">(estimado)</em>' : ''}</span><input class="money-in int" data-k="i|${c.id}" value="${it ? num(it.valor) || '0' : ''}" placeholder="${est != null ? '≈ ' + num(est) : 'Opcional'}" inputmode="numeric" aria-label="Intereses de ${esc(c.nombre)}">${iv != null && a + m ? `<small>capital ${est != null ? '≈ ' : ''}${money(Math.max(0, a + m - iv - ot))}${ot ? ` · seguros y otros ${money(ot)}` : ''}</small>` : ''}</label>` : '';
       h += `<div class="reg-r m-${md === 'reparto' ? 'rep' : 'cada'}${deuda ? ' is-debt' : ''}${chg.cells.has(key + '|' + c.id) || chg.items.has('intereses|' + intId(c.id, key)) ? ' changed' : ''}"><span class="n" title="${esc(c.nombre)}">${esc(c.nombre)}${c.archivada ? '<small>archivada</small>' : ''}</span>
         <span class="pill${md === 'reparto' ? '' : ' alt'}" title="${esc(modoTitle(c))}">${esc(modoTxt(c))}</span>
         ${cell('t', a + m)}${cell('a', a)}${cell('m', m)}
@@ -1956,29 +1957,33 @@ function tasaEn(c, k) { const ts = tasasDe(c); if (!ts.length) return null; let 
 function debtSched(c) {
   const d = S.data, from = c.inicio || '', P = +c.prestamo || 0;
   const cuota = k => (+d.registros[k]?.[c.id]?.anderson || 0) + (+d.registros[k]?.[c.id]?.merlis || 0);
-  const ints = Object.fromEntries(d.intereses.filter(x => x.cat === c.id && +x.valor > 0).map(x => [x.mes, +x.valor]));
+  const recs = Object.fromEntries(d.intereses.filter(x => x.cat === c.id).map(x => [x.mes, x]));
+  const A = c.antes || null;   // resumen de lo pagado antes de que la app tuviera registros (de un extracto)
   const abM = {}; for (const x of d.abonos) if (x.cat === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from) { const m = x.fecha.slice(0, 7); abM[m] = (abM[m] || 0) + +x.valor; }
   const months = [...new Set([...Object.keys(d.registros).filter(k => k >= from && cuota(k) > 0), ...Object.keys(abM)])].sort();
-  let saldo = P; const rows = [];
+  let saldo = P - (A ? +A.capital || 0 : 0); const rows = [];
   for (const k of months) {
-    const cu = cuota(k), ab = abM[k] || 0, t = tasaEn(c, k);
-    let it = ints[k] ?? null, est = false;
+    const cu = cuota(k), ab = abM[k] || 0, t = tasaEn(c, k), rec = recs[k], ot = +rec?.otros || 0;
+    let it = rec ? +rec.valor || 0 : null, est = false;
     if (it == null && cu > 0 && P && t) { it = Math.min(cu, Math.round(Math.max(0, saldo) * tMensual(t))); est = true; }
-    const cap = cu - (it || 0) + ab; if (P) saldo -= cap;
-    rows.push({ k, cuota: cu, int: it, est, ab, cap, saldo });
+    const cap = cu - (it || 0) - ot + ab; if (P) saldo -= cap;
+    rows.push({ k, cuota: cu, int: it, otros: ot, est, ab, cap, saldo });
   }
   const R = rows.filter(r => r.cuota > 0);
-  return { rows, n: R.length, first: R[0]?.k, tc: sum(R.map(r => r.cuota)), ti: sum(R.map(r => r.int || 0)), nEst: R.filter(r => r.est).length, nSin: R.filter(r => r.int == null).length,
-    ta: sum(rows.map(r => r.ab)), cap: sum(rows.map(r => r.cap)), saldo: P ? Math.max(0, saldo) : null, ab: d.abonos.filter(x => x.cat === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from).length,
+  return { rows, n: R.length + (A ? +A.cuotas || 0 : 0), first: A?.desde || R[0]?.k, antes: A,
+    tc: sum(R.map(r => r.cuota)) + (A ? +A.pagado || 0 : 0), ti: sum(R.map(r => r.int || 0)) + (A ? +A.intereses || 0 : 0), to: sum(R.map(r => r.otros)) + (A ? +A.otros || 0 : 0),
+    nEst: R.filter(r => r.est).length, nSin: R.filter(r => r.int == null).length,
+    ta: sum(rows.map(r => r.ab)), cap: sum(rows.map(r => r.cap)) + (A ? +A.capital || 0 : 0), saldo: P ? Math.max(0, saldo) : null, ab: d.abonos.filter(x => x.cat === c.id && +x.valor > 0 && (x.fecha || '').slice(0, 7) >= from).length,
     // intereses estimados de un mes: saldo que quedaba antes de ese mes × tasa de ese mes
-    estimar(k) { const t = tasaEn(c, k); if (!P || !t || k < from) return null; let s = P; for (const r of rows) if (r.k < k) s = r.saldo; return Math.round(Math.max(0, s) * tMensual(t)); } };
+    estimar(k) { const t = tasaEn(c, k); if (!P || !t || k < from) return null; let s = P - (A ? +A.capital || 0 : 0); for (const r of rows) if (r.k < k) s = r.saldo; return Math.round(Math.max(0, s) * tMensual(t)); } };
 }
 // Próxima vez que llega un día del mes (si el mes no lo tiene, el último día)
 function proxDia(day, from) { const at = (y, m) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())); let x = at(from.getFullYear(), from.getMonth()); if (x < from) x = at(from.getFullYear(), from.getMonth() + 1); return x; }
 function setInteres(catId, v) {
   const mes = S.model.months[S.mi].key, id = intId(catId, mes), cur = S.data.intereses.find(x => x.id === id);
-  if ((+cur?.valor || 0) === v) return;
-  stage(v ? { t: 'upsert', col: 'intereses', item: { id, cat: catId, mes, valor: v } } : { t: 'remove', col: 'intereses', id });
+  if (cur && (+cur.valor || 0) === v) return;
+  if (!cur && !v) return;
+  stage(v || cur?.otros ? { t: 'upsert', col: 'intereses', item: { ...(cur ? Store.clone(cur) : {}), id, cat: catId, mes, valor: v } } : { t: 'remove', col: 'intereses', id });
 }
 /* Pagar algo con un bolsillo de ahorro (ej. el SOAT con el ahorro del carro). Queda pendiente hasta «Guardar cambios». */
 async function pagoForm(pre = {}) {
