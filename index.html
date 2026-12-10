@@ -144,6 +144,8 @@ section { margin-top: 28px; }
 .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
 .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 32px -8px rgba(0,0,0,.28); font-size: 12.5px; min-width: 170px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
 .tip.on { opacity: 1; transform: none; }
+.tip.touch { pointer-events: auto; padding-right: 34px; }
+.tip-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer; }
 .tip .t { font-weight: 600; margin-bottom: 6px; text-transform: capitalize; }
 .tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 1px 0; color: var(--ink-2); }
 .tip .r span:last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -439,7 +441,10 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 
   /* Configurar: tablas como fichas */
   .cfg-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .cfg-nav button { flex: none; white-space: nowrap; }
+  .cfg-nav button { flex: none; white-space: nowrap; align-items: center; gap: 7px; }
+  .cfg-nav button span { min-width: 20px; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; text-align: center; line-height: 1.3; }
+  .cfg-nav button[aria-pressed="true"] span { background: var(--g1); color: #fff; }
+  #segRange { display: none; }   /* tendencia: en el celular solo 12 meses */
   .et, .et tbody { display: block; }
   .et thead { display: none; }
   .et tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
@@ -1031,12 +1036,28 @@ const GVAR = ['--g1', '--g2', '--g3', '--g4', '--g5'];
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2800); };
+const PHONE = matchMedia('(max-width: 700px)');
 const tip = {
-  el: null,
-  show(e, html) { const t = this.el || (this.el = $('#tip')); t.innerHTML = html; t.classList.add('on'); this.move(e); },
-  move(e) { const t = this.el; if (!t) return; const w = t.offsetWidth, h = t.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; t.style.left = x + 'px'; t.style.top = y + 'px'; },
-  hide() { this.el && this.el.classList.remove('on'); }
+  el: null, touch: false,
+  // con el dedo: el cuadro trae una × y se cierra al tocar en otro lado o al desplazarse
+  show(e, html) { const t = this.el || (this.el = $('#tip')); t.innerHTML = html + (this.touch ? '<button class="tip-x" aria-label="Cerrar">×</button>' : ''); t.classList.toggle('touch', this.touch); t.classList.add('on'); this.move(e); },
+  move(e) {
+    const t = this.el; if (!t) return; const w = t.offsetWidth, h = t.offsetHeight, clamp = (v, max) => Math.max(8, Math.min(v, max - 8));
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (this.touch) { x = e.clientX - w / 2; y = e.clientY - h - 24; if (y < 8) y = e.clientY + 24; }   // con el dedo: encima del toque
+    else if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    t.style.left = clamp(x, innerWidth - w) + 'px'; t.style.top = clamp(y, innerHeight - h) + 'px';   // siempre dentro de la pantalla
+  },
+  hide() { if (!this.el) return; this.el.classList.remove('on'); document.querySelectorAll('.xh').forEach(g => g.style.display = 'none'); }
 };
+addEventListener('pointerdown', e => {
+  tip.touch = e.pointerType !== 'mouse';
+  if (!tip.touch || !tip.el?.classList.contains('on')) return;
+  if (tip.el.contains(e.target)) e.preventDefault();   // tocar el cuadro lo cierra sin tocar lo de abajo
+  tip.hide();
+}, true);
+addEventListener('scroll', () => { if (tip.touch) tip.hide(); }, { capture: true, passive: true });
 function ask(title, text, ok = 'Aceptar', o = {}) {
   return new Promise(res => {
     const d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgP').innerHTML = text;
@@ -1480,7 +1501,8 @@ function topRoundRect(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},
 function renderTrend(p) {
   const el = $('#trend'), ms = S.model.months, groups = S.model.groups;
   const lastI = S.model.months.length - 1;
-  const end = S.range && S.mi < lastI - S.range + 1 ? Math.min(lastI, S.mi + Math.floor(S.range / 2)) : lastI, start = S.range ? Math.max(0, end - S.range + 1) : 0;
+  const rng = PHONE.matches ? 12 : S.range;   // en el celular siempre 12 meses (con más, los nombres no caben)
+  const end = rng && S.mi < lastI - rng + 1 ? Math.min(lastI, S.mi + Math.floor(rng / 2)) : lastI, start = rng ? Math.max(0, end - rng + 1) : 0;
   const idx = []; for (let k = start; k <= end; k++) idx.push(k);
   const data = idx.map(k => ({ k, g: groupTot(p, k) }));
   const vis = groups.filter(g => !S.hidden.has(g));
@@ -1502,7 +1524,7 @@ function renderTrend(p) {
       acc += v;
     });
     const m = ms[d.k], every = Math.ceil(42 / band);
-    if (n % every === 0 || d.k === S.mi) s += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" ${d.k === S.mi ? 'style="fill:var(--ink);font-weight:600"' : ''}>${MES3[m.m - 1]}</text>`;
+    if ((n % every === 0 && Math.abs(d.k - S.mi) >= every) || d.k === S.mi) s += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" ${d.k === S.mi ? 'style="fill:var(--ink);font-weight:600"' : ''}>${MES3[m.m - 1]}</text>`;
     if (m.m === 1 || n === 0) s += `<text x="${cx}" y="${H - B + 30}" text-anchor="middle" style="fill:var(--ink-2)">${m.y}</text>`;
     s += `<rect data-k="${d.k}" x="${L + band * n}" y="${Tp}" width="${band}" height="${H - Tp - B}" fill="transparent" style="cursor:pointer"/>`;
   });
