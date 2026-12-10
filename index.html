@@ -376,6 +376,39 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 .cell { display: contents; }
 .cell::before { content: none; }
 
+/* Deudas */
+.debt { display: flex; flex-direction: column; gap: 2px; }
+.debt .k { font-weight: 650; margin-bottom: 6px; }
+.debt .lab { color: var(--muted); font-size: 12.5px; }
+.debt .big { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.debt .meter { margin: 10px 0 4px; }
+.debt .rows { margin-top: 10px; }
+.debt .rows .r { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--grid); color: var(--ink-2); }
+.debt .rows .r span:last-child { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.debt small, .debt .mut { color: var(--muted); font-weight: 400; }
+/* Registrar: intereses debajo de la cuota */
+.reg-r .int-l { grid-column: 1 / 4; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+.reg-r .int-l .money-in { max-width: 160px; height: 32px; font-size: 13px; }
+.reg-r .int-l small { order: -1; margin-right: auto; padding-left: 2px; }
+/* Registrar: pagos con ahorros */
+.pago-r { display: grid; grid-template-columns: 96px 110px 1fr 140px 34px; gap: 10px; align-items: center; padding: 8px 18px; border-top: 1px solid color-mix(in srgb, var(--grid) 60%, transparent); font-size: 13.5px; }
+.pago-r .f, .pago-r .b { color: var(--ink-2); }
+.pago-r .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pago-r .v { text-align: right; font-variant-numeric: tabular-nums; }
+.pago-r.changed { box-shadow: inset 3px 0 0 var(--warning); }
+.pago-empty { padding: 10px 18px; color: var(--muted); font-size: 13px; }
+/* Formulario de pago */
+.pform { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pform label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.pform label[hidden] { display: none; }
+.pform input, .pform select { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--grid); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+.pform .money-in { text-align: left; }
+.pform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pform .hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+#pfNext:empty { display: none; }
+#pfNext { display: flex; flex-direction: column; gap: 6px; }
+.pk-now { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+
 /* ===== Celular ===== */
 @media (max-width: 700px) {
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
@@ -416,6 +449,14 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 
   /* Panel: «Quién pone qué» con columnas más angostas */
   .bf-r { grid-template-columns: 62px minmax(0, 1fr) 92px minmax(0, 1fr) 62px; gap: 6px; font-size: 12px; }
+
+  .reg-r .int-l { grid-column: 1 / -1; justify-content: space-between; margin-top: 2px; }
+  .reg-r .int-l .money-in { max-width: 150px; }
+  .reg-r .int-l small { display: none; }
+  .pago-r { grid-template-columns: 1fr auto 30px; grid-template-areas: "m v x" "f b x"; gap: 2px 10px; padding: 10px 14px; }
+  .pago-r .m { grid-area: m; font-weight: 600; } .pago-r .v { grid-area: v; } .pago-r .x { grid-area: x; }
+  .pago-r .f { grid-area: f; font-size: 12px; } .pago-r .b { grid-area: b; font-size: 12px; text-align: right; }
+  .pform .two { grid-template-columns: 1fr; }
 
   /* Registrar: cada categoría como tarjeta */
   .reg-sum { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -500,7 +541,7 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
     </div>
     <span class="chip" id="monthStatus"></span>
     <nav class="nav" id="nav">
-      <a href="#resumen">Resumen</a><a href="#metas">Metas</a><a href="#tendencia">Tendencia</a><a href="#composicion">Composición</a><a href="#pareja">Pareja</a><a href="#calor">Mapa de calor</a><a href="#servicios">Servicios</a><a href="#ahorros">Ahorros</a><a href="#carro">Carro</a><a href="#datos">Tabla</a>
+      <a href="#resumen">Resumen</a><a href="#metas">Metas</a><a href="#tendencia">Tendencia</a><a href="#composicion">Composición</a><a href="#pareja">Pareja</a><a href="#calor">Mapa de calor</a><a href="#servicios">Servicios</a><a href="#deudas">Deudas</a><a href="#ahorros">Ahorros</a><a href="#carro">Carro</a><a href="#datos">Tabla</a>
     </nav>
   </div>
 </div>
@@ -574,9 +615,15 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
     <div class="grid g-5" id="svc"></div>
   </section>
 
+  <section id="deudas">
+    <div class="sec-h"><h2>Deudas</h2><p id="debtSub"></p></div>
+    <div class="grid g-3" id="debts"></div>
+  </section>
+
   <section id="ahorros">
     <div class="sec-h"><h2>Ahorros e inversión</h2><p>Bolsillos · CDAT · consignaciones</p></div>
     <div class="grid g-3" id="pockets"></div>
+    <div class="card" id="ahPagosC" style="margin-top:16px" hidden><h3>Pagos con ahorros</h3><p class="sub" id="ahPagosSub"></p><div class="dep" id="ahPagos"></div></div>
     <div class="grid g-2" style="margin-top:16px">
       <div class="card"><h3>CDAT</h3><p class="sub" id="cdatSub"></p>
         <div class="legend"><span><span class="sw" style="background:var(--cap)"></span> Capital invertido</span><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span></div>
@@ -877,15 +924,16 @@ const Store = (() => {
   const uid = p => p + '-' + Math.random().toString(36).slice(2, 8);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
-  const COLS = ['grupos', 'categorias', 'bolsillos', 'cdat', 'consignaciones', 'vencimientos', 'personas'];
-  const SECCIONES = ['metas', 'tendencia', 'composicion', 'pareja', 'calor', 'servicios', 'ahorros', 'carro', 'datos'];
+  const COLS = ['grupos', 'categorias', 'bolsillos', 'cdat', 'consignaciones', 'vencimientos', 'personas', 'pagosAhorro', 'abonos', 'intereses'];
+  const SECCIONES = ['metas', 'tendencia', 'composicion', 'pareja', 'calor', 'servicios', 'deudas', 'ahorros', 'carro', 'datos'];
 
   function empty() {
     return {
       formato: 'gastos-hogar', version: SCHEMA,
       meta: { nombre: 'Gastos del hogar', moneda: 'COP', rev: 0, actualizado: null, actualizadoPor: null, secciones: Object.fromEntries(SECCIONES.map(s => [s, true])) },
       personas: [{ id: 'anderson', nombre: 'Anderson', ingreso: 0 }, { id: 'merlis', nombre: 'Merlis', ingreso: 0 }],
-      grupos: [], categorias: [], registros: {}, bolsillos: [], cdat: [], consignaciones: [], vencimientos: []
+      grupos: [], categorias: [], registros: {}, bolsillos: [], cdat: [], consignaciones: [], vencimientos: [],
+      pagosAhorro: [], abonos: [], intereses: []   // pagos hechos con un bolsillo · abonos extra a capital · intereses de cada cuota
     };
   }
 
@@ -958,12 +1006,20 @@ const Store = (() => {
     const pd = s => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
     return {
       source: 'gastos-hogar.json', months, groups, series,
-      pockets: d.bolsillos.map(b => ({ name: b.nombre, value: +b.saldo || 0 })),
+      pockets: d.bolsillos.map(b => pocket(d, b)),
       cdat: d.cdat.filter(c => c.inicio && c.fin).map(c => ({ start: pd(c.inicio), end: pd(c.fin), inicial: +c.capital || 0, rend: +c.rendimiento || 0, final: (+c.capital || 0) + (+c.rendimiento || 0) })).sort((a, b) => a.start - b.start),
       deposits: d.consignaciones.filter(x => x.fecha).map(x => ({ date: pd(x.fecha), value: +x.valor || 0, note: x.nota || '' })),
       car: d.vencimientos.map(v => ({ tipo: v.tipo, dates: (v.fechas || []).filter(f => f.fecha).map(f => ({ date: pd(f.fecha), note: f.nota || '' })) })),
       personas: d.personas
     };
+  }
+
+  /* Saldo de un bolsillo: saldo de partida + aportes de su categoría de ahorro desde «desde» − pagos hechos con él */
+  function pocket(d, b) {
+    const base = +b.saldo || 0, cat = b.categoria, desde = cat ? (b.desde || '9999-99') : null;
+    const aportes = cat ? Object.entries(d.registros).filter(([k]) => k >= desde).reduce((s, [, r]) => s + (+r[cat]?.anderson || 0) + (+r[cat]?.merlis || 0), 0) : 0;
+    const pagos = (d.pagosAhorro || []).filter(p => p.bolsillo === b.id).reduce((s, p) => s + (+p.valor || 0), 0);
+    return { id: b.id, name: b.nombre, base, aportes, pagos, desde, cat, value: base + aportes - pagos };
   }
 
   /* Operaciones: todo cambio pasa por aquí, para poder deshacer y re-aplicar sobre la versión del otro */
@@ -1209,7 +1265,7 @@ function render() {
     const run = (id, f) => { if (sec[id] !== false) f(); };
     renderHero(p, i); renderInsights(p, i);
     run('tendencia', () => renderTrend(p)); run('composicion', () => renderComp(p, i)); run('pareja', () => renderPair(i));
-    run('metas', () => renderMetas(i)); run('calor', () => renderHeat(p, i)); run('servicios', () => renderSvc(p, i)); run('ahorros', renderSavings); run('carro', renderCar); run('datos', () => renderTable(p, i));
+    run('metas', () => renderMetas(i)); run('calor', () => renderHeat(p, i)); run('servicios', () => renderSvc(p, i)); run('deudas', renderDebts); run('ahorros', renderSavings); run('carro', renderCar); run('datos', () => renderTable(p, i));
     $('#compSub').textContent = `${PEOPLE[p]} · ${mLabel(m)} · la variación es frente al mes anterior`;
     $('#pairSub').textContent = mLabel(m);
     if (p === 'hogar') $('#tLeft').innerHTML = incomeOf('hogar') ? $('#tLeft').innerHTML : 'Escribe el ingreso de cada uno (elige Anderson o Merlis arriba).';
@@ -1241,6 +1297,7 @@ function touched() {
     if (o.t === 'valor') cells.add(`${o.mes}|${o.cat}`);
     else if (o.t === 'upsert') items.add(`${o.col}|${o.item.id}`);
     else if (o.t === 'meta') items.add('meta|' + o.k);
+    else if (o.t === 'remove') items.add(`${o.col}|${o.id}`);
   }
   return { cells, items, n: cells.size + items.size };
 }
@@ -1643,6 +1700,33 @@ function renderHeat(p, i) {
 }
 
 /* ===== Servicios ===== */
+/* ===== Deudas: total pagado en todo el tiempo; capital, intereses, cuotas y abonos si los tienen ===== */
+function renderDebts() {
+  const d = S.data, cats = debtCats().filter(c => !c.archivada), keys = Object.keys(d.registros).sort();
+  const mk = k => { const [y, mo] = k.split('-').map(Number); return `${MES3[mo - 1]} ${y}`; };
+  if (!cats.length) { $('#debtSub').textContent = 'Marca un grupo como «Es de deudas» en Configurar → Grupos.'; $('#debts').innerHTML = ''; return; }
+  let all = 0;
+  $('#debts').innerHTML = cats.map(c => {
+    const from = c.inicio || '';
+    const cuotas = keys.filter(k => k >= from).map(k => [k, (+d.registros[k][c.id]?.anderson || 0) + (+d.registros[k][c.id]?.merlis || 0)]).filter(x => x[1] > 0);
+    const ints = d.intereses.filter(x => x.cat === c.id && x.mes >= from && +x.valor > 0), abs = d.abonos.filter(x => x.cat === c.id && (x.fecha || '').slice(0, 7) >= from && +x.valor > 0);
+    const tc = sum(cuotas.map(x => x[1])), ti = sum(ints.map(x => +x.valor)), ta = sum(abs.map(x => +x.valor)), total = tc + ta, cap = tc - ti + ta;
+    const n = cuotas.length, N = +c.cuotas || 0, P = +c.prestamo || 0; all += total;
+    const exact = ints.length >= n;   // capital exacto solo si cada cuota tiene sus intereses
+    const rows = [];
+    if (ti || P) rows.push(['Capital pagado', money(cap) + (exact ? '' : ' <small>aprox.</small>')]);
+    rows.push(['Intereses pagados', ti ? money(ti) + (exact ? '' : ` <small>en ${ints.length} de ${n} cuotas</small>`) : '<span class="mut">sin dato</span>']);
+    if (ta) rows.push(['Abonos a capital', `${money(ta)} <small>(${abs.length})</small>`]);
+    if (P) rows.push(['Saldo pendiente', money(Math.max(0, P - cap)) + (exact ? '' : ' <small>aprox.</small>')]);
+    return `<div class="card debt"><div class="k">${esc(c.nombre)}</div>
+      <div class="lab">Total pagado</div><div class="big">${money(total)}</div>
+      <div class="lab">${n ? `desde ${mk(cuotas[0][0])} · ${n} ${n === 1 ? 'cuota' : 'cuotas'}${N ? ` de ${N} · ${N > n ? `faltan ${N - n}` : 'completas'}` : ''}` : 'Sin cuotas registradas'}</div>
+      ${P ? `<div class="meter" title="Capital pagado del préstamo"><i style="width:${Math.min(100, cap / P * 100)}%"></i></div><div class="lab">${pct(Math.min(1, cap / P))} del préstamo de ${money(P)}</div>` : N ? `<div class="meter" title="Cuotas pagadas"><i style="width:${Math.min(100, n / N * 100)}%"></i></div>` : ''}
+      <div class="rows">${rows.map(r => `<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div></div>`;
+  }).join('');
+  $('#debtSub').textContent = `${money(all)} pagados en total · los datos opcionales se completan en Configurar → Deudas`;
+}
+
 function renderSvc(p, i) {
   const rows = (S.model.series[p] || []).filter(r => r.group === gFind(/servicio/i) && r.v.some(Boolean)), ms = S.model.months;
   const j = ms.findIndex(x => x.y === ms[i].y - 1 && x.m === ms[i].m);
@@ -1656,7 +1740,13 @@ function renderSvc(p, i) {
 /* ===== Ahorros ===== */
 function renderSavings() {
   const m = S.model, tot = sum(m.pockets.map(x => x.value)), mx = Math.max(...m.pockets.map(x => x.value), 1);
-  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} del total ahorrado (${money(tot)})</div><div class="meter"><i style="width:${x.value / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
+  const mk = k => { const [y, mo] = k.split('-').map(Number); return `${MES3[mo - 1]} ${y}`; };
+  const how = x => [x.cat && x.aportes ? `+${money(x.aportes)} aportado desde ${mk(x.desde)}` : x.cat ? `Suma aportes desde ${mk(x.desde)}` : '', x.pagos ? `−${money(x.pagos)} pagado` : ''].filter(Boolean).join(' · ');
+  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} del total ahorrado (${money(tot)})${how(x) ? '<br>' + how(x) : ''}</div><div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
+  const pg = [...(S.data.pagosAhorro || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
+  $('#ahPagosC').hidden = !pg.length;
+  $('#ahPagosSub').textContent = `${pg.length} ${pg.length === 1 ? 'pago' : 'pagos'} · ${money(sum(pg.map(x => +x.valor || 0)))} en total · no cuentan como gasto del mes`;
+  $('#ahPagos').innerHTML = pg.map(x => `<div class="dep-r pg"><span style="color:var(--ink-2)">${fIso(x.fecha)}</span><b class="num" style="text-align:left">${money(+x.valor || 0)}</b><span class="note"><b>${esc(bn(x.bolsillo))}</b> · ${esc(x.motivo || '—')}</span></div>`).join('');
   // CDAT
   const c = m.cdat, el = $('#cdat');
   if (c.length) {
@@ -1690,8 +1780,9 @@ function renderCar() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const DAY = 86400000;
   const items = S.model.car.map(c => {
-    const fut = c.dates.filter(d => d.date >= today).sort((a, b) => a.date - b.date);
-    const past = c.dates.filter(d => d.date < today).sort((a, b) => b.date - a.date);
+    const paid = d => /pagad/i.test(d.note);
+    const fut = c.dates.filter(d => d.date >= today && !paid(d)).sort((a, b) => a.date - b.date);
+    const past = c.dates.filter(d => d.date < today || paid(d)).sort((a, b) => b.date - a.date);
     let st, when, foot, prog = null;
     if (fut.length) {
       const n = Math.round((fut[0].date - today) / DAY);
@@ -1770,7 +1861,7 @@ function renderReg() {
   $('#regSum').innerHTML = `<div class="card tile"><div class="label">${hasNG ? 'Gasto del mes' : 'Total del mes'}</div><div class="val">${money(tA + tM)}</div><div class="foot">${[hasNG ? `Ahorro: ${money(sA + sM)}` : '', pT ? `Mes anterior: ${money(pT)}` : ''].filter(Boolean).join(' · ')}</div></div>
     <div class="card tile"><div class="label"><span class="dot" style="background:var(--pA)"></span> ${esc(pname('anderson'))}</div><div class="val">${money(tA)}</div><div class="foot">${tA + tM ? pct(tA / (tA + tM)) + ' del gasto' : ''}${sv(sA)}</div></div>
     <div class="card tile"><div class="label"><span class="dot" style="background:var(--pM)"></span> ${esc(pname('merlis'))}</div><div class="val">${money(tM)}</div><div class="foot">${tA + tM ? pct(tM / (tA + tM)) + ' del gasto' : ''}${sv(sM)} · ${done} de ${active.length} categorías con valor</div><div class="meter"><i style="width:${active.length ? done / active.length * 100 : 0}%"></i></div></div>`;
-  const groups = sortedGroups(); const known = new Set(groups.map(g => g.id));
+  const groups = sortedGroups(); const known = new Set(groups.map(g => g.id)), debtIds = debtGroupIds();
   const orphan = S.data.categorias.filter(c => !known.has(c.grupo));
   if (orphan.length) groups.push({ id: '__none', nombre: 'Sin grupo' });
   let h = '';
@@ -1789,16 +1880,87 @@ function renderReg() {
       const cell = (k, val) => `<label class="cell c-${k}" data-l="${esc(lbl[k])}">` + (ed[k]
         ? `<input class="money-in${k === 't' ? ' total' : ''}" data-k="${k}|${c.id}" value="${num(val)}" placeholder="${ph[k] ? num(ph[k]) : '0'}" inputmode="numeric" aria-label="${esc(lbl[k])} ${esc(c.nombre)}">`
         : `<output class="share${k === 't' ? ' total' : ''}" data-o="${k}" aria-label="${esc(lbl[k])} ${esc(c.nombre)}" title="${esc(why[k])}">${val ? num(val) : '—'}</output>`) + '</label>';
-      h += `<div class="reg-r m-${md === 'reparto' ? 'rep' : 'cada'}${chg.cells.has(key + '|' + c.id) ? ' changed' : ''}"><span class="n" title="${esc(c.nombre)}">${esc(c.nombre)}${c.archivada ? '<small>archivada</small>' : ''}</span>
+      const deuda = debtIds.has(c.grupo), it = deuda ? S.data.intereses.find(x => x.id === intId(c.id, key)) : null;
+      const intCell = deuda ? `<label class="int-l"><span>De esto, intereses</span><input class="money-in int" data-k="i|${c.id}" value="${it ? num(it.valor) : ''}" placeholder="Opcional" inputmode="numeric" aria-label="Intereses de ${esc(c.nombre)}">${it && a + m ? `<small>capital ${money(Math.max(0, a + m - it.valor))}</small>` : ''}</label>` : '';
+      h += `<div class="reg-r m-${md === 'reparto' ? 'rep' : 'cada'}${deuda ? ' is-debt' : ''}${chg.cells.has(key + '|' + c.id) || chg.items.has('intereses|' + intId(c.id, key)) ? ' changed' : ''}"><span class="n" title="${esc(c.nombre)}">${esc(c.nombre)}${c.archivada ? '<small>archivada</small>' : ''}</span>
         <span class="pill${md === 'reparto' ? '' : ' alt'}" title="${esc(modoTitle(c))}">${esc(modoTxt(c))}</span>
         ${cell('t', a + m)}${cell('a', a)}${cell('m', m)}
         <span class="prev" data-copy="${c.id}" title="Clic para copiar este valor">${pv ? money(pv) : '—'}</span>
-        <button class="x" data-clear="${c.id}" title="Borrar el valor de este mes" ${a + m ? '' : 'style="visibility:hidden"'}>×</button></div>`;
+        <button class="x" data-clear="${c.id}" title="Borrar el valor de este mes" ${a + m ? '' : 'style="visibility:hidden"'}>×</button>${intCell}</div>`;
     }
     if (g.id !== '__none') h += `<div class="addcat"><button class="link" data-addcat="${g.id}">+ Agregar categoría a ${esc(g.nombre)}</button></div>`;
     h += '</div>';
   });
+  if (S.data.bolsillos.length) {
+    const pagos = S.data.pagosAhorro.filter(x => (x.fecha || '').startsWith(key)).sort((x, y) => (x.fecha || '').localeCompare(y.fecha || ''));
+    const bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
+    h += `<div class="card reg-g pagos"><div class="gh"><span class="sw" style="background:var(--rend)"></span>Pagos con ahorros<small class="gmode">salen del bolsillo · no cuentan como gasto del mes</small><span class="tot">${money(sum(pagos.map(x => +x.valor || 0)))}</span></div>`;
+    for (const x of pagos) h += `<div class="pago-r${chg.items.has('pagosAhorro|' + x.id) ? ' changed' : ''}"><span class="f">${esc(fIso(x.fecha))}</span><span class="b">${esc(bn(x.bolsillo))}</span><span class="m" title="${esc(x.motivo || '')}">${esc(x.motivo || '—')}</span><b class="v">${money(+x.valor || 0)}</b><button class="x" data-delpago="${x.id}" title="Eliminar este pago">×</button></div>`;
+    if (!pagos.length) h += `<div class="pago-empty">Nada pagado con ahorros en ${mLabel(ms[i])}.</div>`;
+    h += `<div class="addcat"><button class="link" data-pago>+ Pagar algo con un ahorro</button></div></div>`;
+  }
   $('#regBody').innerHTML = h;
+}
+const intId = (cat, mes) => `int-${cat}-${mes}`;
+const debtGroupIds = () => new Set(S.data.grupos.filter(g => g.deuda).map(g => g.id));
+const debtCats = () => { const ids = debtGroupIds(), gs = sortedGroups().map(g => g.id); return S.data.categorias.filter(c => ids.has(c.grupo)).sort((a, b) => gs.indexOf(a.grupo) - gs.indexOf(b.grupo) || (a.orden ?? 0) - (b.orden ?? 0)); };
+const ahorroCats = () => { const ids = new Set(S.data.grupos.filter(g => g.gasto === false).map(g => g.id)); return S.data.categorias.filter(c => ids.has(c.grupo)); };
+const fIso = s => { if (!s) return ''; const [y, m, dd] = s.split('-'); return `${dd}/${m}/${y}`; };
+const plusYear = s => { const [y, m, dd] = s.split('-'); return `${+y + 1}-${m}-${dd}`; };
+const isPaid = f => /pagad/i.test(f?.nota || '');
+// El vencimiento que toca pagar: la primera fecha que aún no dice «Pagado…»
+const vencActual = v => (v.fechas || []).filter(f => f.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha)).find(f => !isPaid(f)) || null;
+function setInteres(catId, v) {
+  const mes = S.model.months[S.mi].key, id = intId(catId, mes), cur = S.data.intereses.find(x => x.id === id);
+  if ((+cur?.valor || 0) === v) return;
+  stage(v ? { t: 'upsert', col: 'intereses', item: { id, cat: catId, mes, valor: v } } : { t: 'remove', col: 'intereses', id });
+}
+/* Pagar algo con un bolsillo de ahorro (ej. el SOAT con el ahorro del carro). Queda pendiente hasta «Guardar cambios». */
+async function pagoForm(pre = {}) {
+  const bs = S.data.bolsillos; if (!bs.length) return toast('Primero crea un bolsillo en Configurar → Bolsillos de ahorro');
+  const saldo = id => S.model.pockets.find(p => p.id === id)?.value || 0;
+  const b0 = pre.bolsillo || bs[0].id;
+  const r0 = ask('Pagar con un ahorro', `<div class="pform">
+    <label>Bolsillo<select id="pfB">${bs.map(b => `<option value="${b.id}" ${b.id === b0 ? 'selected' : ''}>${esc(b.nombre)} · disponible ${money(saldo(b.id))}</option>`).join('')}</select></label>
+    <div id="pfMot"></div>
+    <div class="two"><label>Valor<input id="pfV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="pfF" value="${esc(pre.fecha || todayIso())}"></label></div>
+    <div id="pfNext"></div>
+    <p class="hint">Se resta del bolsillo y no cuenta como gasto del mes (esa plata ya se contó al ahorrarla).</p></div>`, 'Agregar');
+  const B = () => bs.find(b => b.id === $('#pfB').value);
+  const venc = () => { const s = $('#pfS'); return s && s.value !== '__otro' ? S.data.vencimientos.find(v => v.id === s.value) : null; };
+  const drawNext = () => {
+    const v = venc(), box = $('#pfNext'); if (!v) { box.innerHTML = ''; return; }
+    const cur = vencActual(v), next = cur ? plusYear(cur.fecha) : plusYear($('#pfF').value || todayIso());
+    box.innerHTML = `<label>Próximo vencimiento de ${esc(v.tipo)}<input type="date" id="pfN" value="${pre.next || next}"></label><p class="hint">${cur ? `Se marcará como pagado el vencimiento del <b>${fIso(cur.fecha)}</b>` : 'No tiene un vencimiento pendiente'} y se agregará esta fecha en Vencimientos del carro.</p>`;
+  };
+  const drawMot = () => {
+    const b = B(), box = $('#pfMot');
+    const usados = [...new Set(S.data.pagosAhorro.filter(x => x.bolsillo === b.id && !x.venc).map(x => x.motivo).filter(Boolean))];
+    const libre = `<input type="text" id="pfM" placeholder="Escribe el motivo" value="${esc(pre.motivo || '')}" list="pfML"><datalist id="pfML">${usados.map(u => `<option value="${esc(u)}">`).join('')}</datalist>`;
+    if (b.carro && S.data.vencimientos.length) {
+      const vs = S.data.vencimientos, sel = pre.venc || (pre.motivo ? '__otro' : vs[0].id);
+      box.innerHTML = `<label>Motivo<select id="pfS">${vs.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.tipo)}</option>`).join('')}<option value="__otro" ${sel === '__otro' ? 'selected' : ''}>Otro motivo…</option></select></label><label id="pfOtro" ${sel === '__otro' ? '' : 'hidden'}>¿Cuál?${libre}</label>`;
+      $('#pfS').onchange = () => { $('#pfOtro').hidden = $('#pfS').value !== '__otro'; drawNext(); };
+    } else box.innerHTML = `<label>Motivo${libre}</label>`;
+    drawNext();
+  };
+  $('#pfB').onchange = () => { pre = {}; drawMot(); };
+  drawMot();
+  if ((await r0) !== 'ok') return;
+  const b = B(), v = venc(), valor = parseMoney($('#pfV').value) || 0, fecha = $('#pfF').value, motivo = v ? v.tipo : ($('#pfM')?.value || '').trim(), next = $('#pfN')?.value || '';
+  const vals = { bolsillo: b.id, valor, fecha, motivo: v ? '' : motivo, venc: v?.id, next };
+  if (!valor || !fecha || !motivo) { toast(!valor ? 'Falta el valor' : !fecha ? 'Falta la fecha' : 'Falta el motivo'); return pagoForm(vals); }
+  const ops = [{ t: 'upsert', col: 'pagosAhorro', item: { id: Store.uid('pago'), bolsillo: b.id, fecha, valor, motivo, ...(v ? { venc: v.id } : {}) } }];
+  if (v) {
+    const it = Store.clone(v), cur = vencActual(it);
+    it.fechas = (it.fechas || []).filter(f => f.fecha || f.nota);
+    if (cur) { const f = it.fechas.find(x => x.fecha === cur.fecha && !isPaid(x)); f.nota = `Pagado ${fIso(fecha)}` + (f.nota ? ' · ' + f.nota : ''); }
+    if (next && !it.fechas.some(f => f.fecha === next)) it.fechas.push({ fecha: next, nota: '' });
+    it.fechas.sort((x, y) => (x.fecha || '9').localeCompare(y.fecha || '9'));
+    ops.push({ t: 'upsert', col: 'vencimientos', item: it });
+  }
+  stage(ops.length === 1 ? ops[0] : { t: 'batch', ops });
+  toast(`${motivo}: ${money(valor)} del bolsillo ${b.nombre} · recuerda Guardar cambios`);
 }
 function gMeta(g, v) {
   const mi = metaInfo(g, v); if (!mi) return '';
@@ -1820,14 +1982,16 @@ async function addCategory(gid) {
 
 /* ===== Configurar ===== */
 const CFG = [
-  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['bolsillos', 'Bolsillos de ahorro'],
+  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['deudas', 'Deudas'], ['bolsillos', 'Bolsillos de ahorro'], ['pagosAhorro', 'Pagos con ahorros'],
   ['cdat', 'CDAT'], ['consignaciones', 'Consignaciones'], ['vencimientos', 'Vencimientos del carro'], ['secciones', 'Secciones del panel'], ['archivo', 'Archivo y respaldos']
 ];
-const SEC_LABEL = { metas: 'Metas y presupuestos', tendencia: 'Tendencia mensual', composicion: '¿En qué se va la plata?', pareja: 'Anderson vs Merlis', calor: 'Mapa de calor', servicios: 'Servicios públicos', ahorros: 'Ahorros e inversión', carro: 'Carro: vencimientos', datos: 'Tabla de datos' };
+const SEC_LABEL = { metas: 'Metas y presupuestos', tendencia: 'Tendencia mensual', composicion: '¿En qué se va la plata?', pareja: 'Anderson vs Merlis', calor: 'Mapa de calor', servicios: 'Servicios públicos', deudas: 'Deudas', ahorros: 'Ahorros e inversión', carro: 'Carro: vencimientos', datos: 'Tabla de datos' };
 function field(col, it, f) {
   const k = `${col}|${it.id}|${f.k}`, v = it[f.k];
   if (f.type === 'money') return `<input class="money-in" data-k="${k}" value="${v ? num(v) : ''}" inputmode="numeric" placeholder="${f.ph || '0'}">`;
   if (f.type === 'date') return `<input type="date" data-k="${k}" value="${esc(v || '')}">`;
+  if (f.type === 'month') return `<input type="month" data-k="${k}" value="${esc(v || '')}">`;
+  if (f.type === 'int') return `<input type="text" data-k="${k}" value="${v || ''}" inputmode="numeric" placeholder="${f.ph || ''}">`;
   if (f.type === 'select') return `<select data-k="${k}">${f.opts(it).map(o => `<option value="${esc(o[0])}" ${o[0] === v ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
   if (f.type === 'split' && modoDe(it) !== 'reparto') return `<span class="na" title="El reparto solo se usa cuando escriben el total">${modoDe(it) === 'cada' ? 'Cada uno escribe lo suyo' : 'Solo ' + esc(pname(modoDe(it)))}</span>`;
   if (f.type === 'split') { const ra = Math.round((it.reparto?.anderson ?? .5) * 100); return `<div class="split-in"><input type="range" min="0" max="100" step="1" data-k="${k}" value="${ra}" title="Arrastra para cambiar el reparto"><span>${esc(pname('anderson')[0])} ${ra}% · ${esc(pname('merlis')[0])} ${100 - ra}%</span></div>`; }
@@ -1848,15 +2012,23 @@ const FIELDS = {
     { k: 'reparto', label: 'Reparto', type: 'split' }, { k: 'archivada', label: 'Activa', type: 'switch', invert: true, title: 'Apágala para archivarla: sigue en el historial pero no aparece al registrar', w: '130px' }],
   grupos: [{ k: 'nombre', label: 'Nombre' }, { k: 'registro', label: 'Cómo se registra', type: 'select', w: '200px', opts: MODOS_G },
     { k: 'gasto', label: 'Cuenta como gasto', type: 'switch', def: true, w: '140px', title: 'Apágalo para grupos como Ahorros: no se suman al gasto del mes y se muestran aparte' },
-    { k: 'meta', label: 'Meta o presupuesto al mes', type: 'money', w: '190px', ph: 'Sin meta' }],
+    { k: 'meta', label: 'Meta o presupuesto al mes', type: 'money', w: '190px', ph: 'Sin meta' },
+    { k: 'deuda', label: 'Es de deudas', type: 'switch', w: '120px', title: 'Sus categorías aparecen en Deudas: total pagado en el tiempo, intereses, capital y abonos' }],
   personas: [{ k: 'nombre', label: 'Nombre' }, { k: 'ingreso', label: 'Ingreso mensual', type: 'money', w: '200px' }],
-  bolsillos: [{ k: 'nombre', label: 'Bolsillo' }, { k: 'saldo', label: 'Saldo actual', type: 'money', w: '180px' }, { k: 'nota', label: 'Nota', ph: 'Opcional' }],
+  bolsillos: [{ k: 'nombre', label: 'Bolsillo' }, { k: 'saldo', label: 'Saldo de partida', type: 'money', w: '160px' },
+    { k: 'categoria', label: 'Se alimenta de', type: 'select', w: '180px', opts: () => [['', 'Nada (saldo fijo)'], ...ahorroCats().map(c => [c.id, c.nombre])] },
+    { k: 'desde', label: 'Aportes desde', type: 'month', w: '160px' },
+    { k: 'carro', label: 'Ligado al carro', type: 'switch', w: '120px', title: 'Al pagar con este bolsillo, el motivo se elige de los vencimientos del carro y se actualiza la fecha' }],
+  deudas: [{ k: 'nombre', label: 'Deuda' }, { k: 'prestamo', label: 'Valor del préstamo', type: 'money', w: '170px', ph: 'Opcional' },
+    { k: 'cuotas', label: 'Número de cuotas', type: 'int', w: '140px', ph: 'Opcional' }, { k: 'inicio', label: 'Contar desde', type: 'month', w: '160px' }],
+  abonos: [{ k: 'cat', label: 'Deuda', type: 'select', w: '200px', opts: () => debtCats().map(c => [c.id, c.nombre]) }, { k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota', ph: 'Opcional' }],
+  pagosAhorro: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '150px' }, { k: 'bolsillo', label: 'Bolsillo', type: 'select', w: '150px', opts: () => S.data.bolsillos.map(b => [b.id, b.nombre]) }, { k: 'motivo', label: 'Motivo' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }],
   cdat: [{ k: 'inicio', label: 'Fecha inicial', type: 'date', w: '160px' }, { k: 'fin', label: 'Fecha final', type: 'date', w: '160px' }, { k: 'capital', label: 'Capital', type: 'money' }, { k: 'rendimiento', label: 'Rendimiento', type: 'money' }],
   consignaciones: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota' }]
 };
 function renderCfg() {
   const t = S.cfgTab, d = S.data;
-  const countOf = { categorias: d.categorias.length, grupos: d.grupos.length, personas: d.personas.length, bolsillos: d.bolsillos.length, cdat: d.cdat.length, consignaciones: d.consignaciones.length, vencimientos: d.vencimientos.length };
+  const countOf = { categorias: d.categorias.length, grupos: d.grupos.length, personas: d.personas.length, deudas: debtCats().length, pagosAhorro: d.pagosAhorro.length, bolsillos: d.bolsillos.length, cdat: d.cdat.length, consignaciones: d.consignaciones.length, vencimientos: d.vencimientos.length };
   $('#cfgNav').innerHTML = CFG.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === t}">${l}${countOf[k] != null ? `<span>${countOf[k]}</span>` : ''}</button>`).join('');
   let h = '';
   if (t === 'categorias') {
@@ -1866,7 +2038,18 @@ function renderCfg() {
   }
   if (t === 'grupos') h = `<h3>Grupos (secciones de Registrar)</h3><p class="sub"><b>Cómo se registra</b> es la regla de todo el grupo: <b>Total con reparto</b> (servicios, deudas) o <b>Cada uno su valor</b> (ahorros, suscripciones). Cada categoría puede cambiarla en la pestaña Categorías. Apaga <b>Cuenta como gasto</b> en grupos como Ahorros: se muestran aparte y no inflan el gasto del mes. La <b>meta o presupuesto</b> es mensual para el hogar: en un grupo de gasto es el tope que no quieren pasar; en uno de ahorro, lo que quieren alcanzar. El orden define colores y listas; para eliminar un grupo primero mueve o elimina sus categorías.</p>` + table('grupos', sortedGroups(), FIELDS.grupos, { order: true });
   if (t === 'personas') h = `<h3>Personas</h3><p class="sub">Por ahora la app maneja a las dos personas del hogar. El ingreso alimenta el indicador «¿Cuánto queda?».</p>` + table('personas', d.personas, FIELDS.personas, { noAdd: true, noDel: true });
-  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">Saldo actual de cada bolsillo (antes venía de la hoja TOTALES).</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos);
+  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo: <b>saldo de partida</b> + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
+    + `<div class="pk-now">${S.model.pockets.map(p => `<span><b>${esc(p.name)}</b> hoy: ${money(p.value)}</span>`).join('')}</div>`;
+  if (t === 'pagosAhorro') h = `<h3>Pagos con ahorros</h3><p class="sub">Todo lo que se ha pagado con un bolsillo. Se agregan desde Registrar (o con el botón de abajo); aquí se pueden corregir o eliminar. Eliminar un pago no cambia los vencimientos del carro.</p>`
+    + (d.pagosAhorro.length ? table('pagosAhorro', [...d.pagosAhorro].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.pagosAhorro, { noAdd: true }) : '<p class="sub">Aún no hay pagos.</p>')
+    + `<div style="margin-top:12px"><button class="btn" data-pago>+ Pagar algo con un ahorro</button></div>`;
+  if (t === 'deudas') {
+    const cs = debtCats();
+    h = `<h3>Deudas</h3><p class="sub">Son las categorías de los grupos marcados como <b>Es de deudas</b> (pestaña Grupos). En el panel cada una muestra el <b>total pagado</b> en todo el tiempo. Lo demás es opcional: con el <b>valor del préstamo</b> se ve el capital pagado y el saldo aproximado; con el <b>número de cuotas</b>, cuántas faltan. <b>Contar desde</b> marca desde qué mes se cuenta. Si la deuda ya venía corriendo y no tienen los intereses de las cuotas viejas, pongan como valor del préstamo <b>lo que deben hoy</b> y en Contar desde <b>este mes</b>: así el capital y el saldo salen exactos de aquí en adelante. Los <b>intereses</b> de cada cuota se anotan en Registrar, debajo de la cuota.</p>`
+      + (cs.length ? table('categorias', cs, FIELDS.deudas, { noAdd: true, noDel: true }) : '<p class="sub">Ningún grupo está marcado como de deudas.</p>')
+      + `<h3 style="margin-top:26px">Abonos extra a capital</h3><p class="sub">Pagos por fuera de la cuota mensual. Suman al total pagado y al capital de la deuda, pero no al gasto del mes.</p>`
+      + (cs.length ? table('abonos', [...d.abonos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.abonos) : '');
+  }
   if (t === 'cdat') h = `<h3>CDAT</h3><p class="sub">Cada renovación con su capital y rendimiento.</p>` + table('cdat', [...d.cdat].sort((a, b) => (a.inicio || '').localeCompare(b.inicio || '')), FIELDS.cdat);
   if (t === 'consignaciones') h = `<h3>Consignaciones</h3><p class="sub">Movimientos hacia la cuenta de ahorro, con su nota.</p>` + table('consignaciones', [...d.consignaciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.consignaciones);
   if (t === 'vencimientos') {
@@ -1905,8 +2088,11 @@ async function cfgChange(el) {
     return stage({ t: 'upsert', col: 'vencimientos', item: it });
   }
   const [col, id, f] = parts, it = Store.clone(S.data[col].find(x => x.id === id)); if (!it) return;
-  const fd = (FIELDS[col] || []).find(x => x.k === f) || {};
+  const fd = [...(FIELDS[col] || []), ...(col === 'categorias' ? FIELDS.deudas : [])].find(x => x.k === f) || {};
   if (fd.type === 'money') it[f] = parseMoney(el.value) || 0;
+  else if (fd.type === 'int') { const n = parseInt(el.value.replace(/\D/g, ''), 10); if (n) it[f] = n; else delete it[f]; }
+  else if (fd.type === 'month') { if (el.value) it[f] = el.value; else delete it[f]; }
+  else if (col === 'bolsillos' && f === 'categoria') { if (el.value) { it[f] = el.value; it.desde ||= todayKey(); } else delete it[f]; }
   else if (fd.type === 'split') { const ra = +el.value / 100; it.reparto = { anderson: ra, merlis: +(1 - ra).toFixed(2) }; }
   else if (fd.type === 'switch') { if (fd.invert) { if (el.checked) delete it[f]; else it[f] = true; } else it[f] = el.checked; }
   else it[f] = el.value;
@@ -1921,6 +2107,7 @@ async function cfgAction(b) {
   const d = S.data;
   if (b.dataset.tab) { S.cfgTab = b.dataset.tab; return renderCfg(); }
   if (b.dataset.addcat) return addCategory(b.dataset.addcat);
+  if (b.hasAttribute('data-pago')) return pagoForm();
   if (b.dataset.add === 'grupos' && !b.dataset.modo) {
     const r = await ask('Nuevo grupo', `¿Cómo van a registrar los valores de este grupo?<br><br><b>Total con reparto:</b> escriben el total y se reparte solo según cada categoría (como los servicios).<br><b>Cada uno su valor:</b> cada uno escribe lo suyo y el total se suma (como los ahorros). <br><br>Lo puedes cambiar después.`, 'Total con reparto', { alt: 'Cada uno su valor' });
     if (r === 'no') return;
@@ -1929,7 +2116,8 @@ async function cfgAction(b) {
   if (b.dataset.add) {
     const col = b.dataset.add, mk = {
       grupos: () => ({ id: Store.uid('grupo'), nombre: 'Nuevo grupo', registro: b.dataset.modo || 'reparto', orden: Math.max(0, ...d.grupos.map(g => g.orden || 0)) + 1 }),
-      bolsillos: () => ({ id: Store.uid('bolsillo'), nombre: 'Nuevo bolsillo', saldo: 0 }),
+      bolsillos: () => ({ id: Store.uid('bolsillo'), nombre: 'Nuevo bolsillo', saldo: 0, desde: todayKey() }),
+      abonos: () => ({ id: Store.uid('abono'), cat: debtCats()[0]?.id || '', fecha: todayIso(), valor: 0, nota: '' }),
       cdat: () => ({ id: Store.uid('cdat'), inicio: todayIso(), fin: '', capital: 0, rendimiento: 0 }),
       consignaciones: () => ({ id: Store.uid('cons'), fecha: todayIso(), valor: 0, nota: '' }),
       vencimientos: () => ({ id: Store.uid('venc'), tipo: 'Nuevo concepto', fechas: [{ fecha: '', nota: '' }] })
@@ -1963,7 +2151,7 @@ async function cfgAction(b) {
         return removeNow(col, id);
       }
     }
-    if (await ask('Eliminar', `¿Eliminar «${esc(it.nombre || it.tipo || it.fecha || it.inicio || 'este elemento')}»? Puedes deshacerlo con Ctrl+Z.`, 'Eliminar', { danger: true }) === 'ok') removeNow(col, id);
+    if (await ask('Eliminar', `¿Eliminar «${esc(it.motivo || it.nombre || it.tipo || it.fecha || it.inicio || 'este elemento')}»? Puedes deshacerlo con Ctrl+Z.`, 'Eliminar', { danger: true }) === 'ok') removeNow(col, id);
     return;
   }
   if (b.dataset.restore) {
@@ -1995,6 +2183,7 @@ $('#income').onchange = e => { if (S.person === 'hogar') return; const it = Stor
 $('#regBody').addEventListener('change', e => {
   const el = e.target.closest('.money-in'); if (!el) return;
   const [kind, id] = el.dataset.k.split('|'), c = S.data.categorias.find(x => x.id === id), v = parseMoney(el.value) || 0;
+  if (kind === 'i') return setInteres(id, v);
   const cur = S.data.registros[S.model.months[S.mi].key]?.[id] || {};
   if (kind === 't' && v !== (+cur.anderson || 0) + (+cur.merlis || 0)) { const [a, m] = splitTotal(c, v); setCell(id, a, m); }
   const solo = modoDe(c) !== 'cada'; // «Solo X»: la otra persona queda en cero
@@ -2005,6 +2194,7 @@ $('#regBody').addEventListener('change', e => {
 $('#regBody').addEventListener('input', e => {
   const el = e.target; if (!el.matches('.money-in')) return;
   const r = el.closest('.reg-r'), [kind, id] = el.dataset.k.split('|'), c = S.data.categorias.find(x => x.id === id), v = parseMoney(el.value) || 0;
+  if (kind === 'i') return;
   const out = k => r.querySelector(`[data-o="${k}"]`), put = (k, x) => { const o = out(k); if (o) o.textContent = x ? num(x) : '—'; };
   if (kind === 't') { const [a, m] = splitTotal(c, v); put('a', a); put('m', m); return; }
   const val = k => { const i = r.querySelector(`input[data-k="${k}|${id}"]`); return i ? (parseMoney(i.value) || 0) : (parseMoney(out(k)?.textContent || '') || 0); };
@@ -2020,6 +2210,12 @@ $('#regBody').addEventListener('focusin', e => { if (e.target.matches('.money-in
 $('#regBody').addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]'), cl = e.target.closest('[data-clear]'), ad = e.target.closest('[data-addcat]');
   if (ad) return addCategory(ad.dataset.addcat);
+  if (e.target.closest('[data-pago]')) return pagoForm();
+  const dp = e.target.closest('[data-delpago]');
+  if (dp) {
+    const x = S.data.pagosAhorro.find(p => p.id === dp.dataset.delpago); if (!x) return;
+    return ask('Eliminar pago', `¿Eliminar el pago de <b>${esc(x.motivo)}</b> por ${money(+x.valor || 0)}? El dinero vuelve al bolsillo${x.venc ? '; los vencimientos del carro no cambian' : ''}.`, 'Eliminar', { danger: true }).then(r => { if (r === 'ok') removeNow('pagosAhorro', x.id); });
+  }
   if (cp) { const pk = S.model.months[S.mi - 1]?.key, pv = S.data.registros[pk]?.[cp.dataset.copy]; if (pv) { const c = S.data.categorias.find(x => x.id === cp.dataset.copy); setCell(c.id, ...valsFrom(c, +pv.anderson || 0, +pv.merlis || 0)); } }
   if (cl) {
     const id = cl.dataset.clear, c = S.data.categorias.find(x => x.id === id), key = S.model.months[S.mi].key;
