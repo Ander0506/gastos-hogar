@@ -278,6 +278,11 @@ footer { color: var(--muted); font-size: 12px; margin-top: 36px; display: flex; 
 
 /* Registrar */
 .reg-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.reg-lock { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); }
+.reg-lock[hidden] { display: none; }
+#regBody.locked input:disabled { background: transparent; border-color: transparent; color: var(--ink); opacity: 1; cursor: not-allowed; -webkit-text-fill-color: var(--ink); }
+#regBody.locked .prev { cursor: default; }
+#btnCopyPrev:disabled { opacity: .45; cursor: not-allowed; }
 .reg-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
 .reg-g { margin-bottom: 16px; padding: 0; overflow: hidden; }
 .reg-g .gh { display: flex; align-items: center; gap: 8px; padding: 12px 18px; font-weight: 650; border-bottom: 1px solid var(--grid); }
@@ -713,6 +718,7 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
       <button class="btn" id="btnNewMonth">+ Empezar el mes siguiente</button>
       <label class="chip" style="cursor:pointer"><input type="checkbox" id="showArch"> Mostrar archivadas</label>
     </div>
+    <div class="reg-lock" id="regLock" hidden></div>
     <div class="reg-sum" id="regSum"></div>
     <div id="regBody"></div>
   </section>
@@ -1178,6 +1184,12 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const parseMoney = s => { const t = String(s ?? '').replace(/[^\d]/g, ''); return t ? +t : null; };
 const GVAR = ['--g1', '--g2', '--g3', '--g4', '--g5'];
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+// Meses que se pueden editar: el actual, los 3 anteriores y los que vienen. Los más viejos quedan solo para consulta.
+const MESES_EDITABLES = 4;
+const mesLimite = () => Store.addM(todayKey(), -(MESES_EDITABLES - 1));
+const mesEditable = k => k >= mesLimite();
+const fechaEditable = f => !!f && f.slice(0, 7) >= mesLimite();
+const mesLimiteTxt = () => { const k = mesLimite(); return `${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}`; };
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2800); };
 const PHONE = matchMedia('(max-width: 700px)');
@@ -2031,6 +2043,15 @@ function renderReg() {
     h += `<div class="addcat"><button class="link" data-pago>+ Pagar algo con un ahorro</button></div></div>`;
   }
   $('#regBody').innerHTML = h;
+  const lock = !mesEditable(key), body = $('#regBody');
+  body.classList.toggle('locked', lock); $('#btnCopyPrev').disabled = lock;
+  $('#regLock').hidden = !lock;
+  if (lock) {
+    $('#regLock').innerHTML = `<span>🔒</span><span><b>${esc(mLabel(ms[i]))}</b> es solo de consulta. Para evitar errores al digitar, solo se editan los últimos ${MESES_EDITABLES} meses (desde ${mesLimiteTxt()}).</span>`;
+    body.querySelectorAll('input').forEach(x => { x.disabled = true; x.placeholder = ''; });
+    body.querySelectorAll('button.x, .addcat, [data-pagodeuda]').forEach(x => x.remove());
+    body.querySelectorAll('[data-copy]').forEach(x => { x.removeAttribute('data-copy'); x.removeAttribute('title'); });
+  }
 }
 const intId = (cat, mes) => `int-${cat}-${mes}`;
 const debtGroupIds = () => new Set(S.data.grupos.filter(g => g.deuda).map(g => g.id));
@@ -2091,6 +2112,7 @@ function debtSched(c) {
 function proxDia(day, from) { const at = (y, m) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())); let x = at(from.getFullYear(), from.getMonth()); if (x < from) x = at(from.getFullYear(), from.getMonth() + 1); return x; }
 function setInteres(catId, v) {
   const mes = S.model.months[S.mi].key, id = intId(catId, mes), cur = S.data.intereses.find(x => x.id === id);
+  if (!mesEditable(mes)) return;
   if (cur && (+cur.valor || 0) === v) return;
   if (!cur && !v) return;
   stage(v || cur?.otros ? { t: 'upsert', col: 'intereses', item: { ...(cur ? Store.clone(cur) : {}), id, cat: catId, mes, valor: v } } : { t: 'remove', col: 'intereses', id });
@@ -2103,7 +2125,7 @@ async function pagoForm(pre = {}) {
   const r0 = ask('Pagar con un ahorro', `<div class="pform">
     <label>Bolsillo<select id="pfB">${bs.map(b => `<option value="${b.id}" ${b.id === b0 ? 'selected' : ''}>${esc(b.nombre)} · disponible ${money(saldo(b.id))}</option>`).join('')}</select></label>
     <div id="pfMot"></div>
-    <div class="two"><label>Valor<input id="pfV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="pfF" value="${esc(pre.fecha || todayIso())}"></label></div>
+    <div class="two"><label>Valor<input id="pfV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="pfF" min="${mesLimite()}-01" value="${esc(pre.fecha || todayIso())}"></label></div>
     <div id="pfNext"></div>
     <p class="hint">Se resta del bolsillo y no cuenta como gasto del mes (esa plata ya se contó al ahorrarla).</p></div>`, 'Agregar');
   const B = () => bs.find(b => b.id === $('#pfB').value), ds = debtCats().filter(c => !c.archivada);
@@ -2141,6 +2163,7 @@ async function pagoForm(pre = {}) {
   const b = B(), v = venc(), dc = deuda(), valor = parseMoney($('#pfV').value) || 0, fecha = $('#pfF').value, motivo = v ? v.tipo : dc ? 'Cuota ' + dc.nombre : ($('#pfM')?.value || '').trim(), next = $('#pfN')?.value || '';
   const vals = { bolsillo: b.id, valor, fecha, motivo: v || dc ? '' : motivo, venc: v?.id, deuda: dc?.id, next };
   if (!valor || !fecha || !motivo) { toast(!valor ? 'Falta el valor' : !fecha ? 'Falta la fecha' : 'Falta el motivo'); return pagoForm(vals); }
+  if (!fechaEditable(fecha)) { toast(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta`); return pagoForm(vals); }
   const ops = [{ t: 'upsert', col: 'pagosAhorro', item: { id: Store.uid('pago'), bolsillo: b.id, fecha, valor, motivo, ...(v ? { venc: v.id } : {}), ...(dc ? { deuda: dc.id } : {}) } }];
   if (v) {
     const it = Store.clone(v), cur = vencActual(it);
@@ -2162,11 +2185,12 @@ async function consigForm(pre = {}) {
   const r0 = ask('Consignar a un ahorro', `<div class="pform">
     <label>Bolsillo<select id="cgB">${bs.map(b => `<option value="${b.id}" ${b.id === b0 ? 'selected' : ''}>${esc(b.nombre)} · hoy ${money(saldo(b.id))}</option>`).join('')}</select></label>
     <label>Motivo<input type="text" id="cgM" placeholder="Ej. prima, bono, venta, regalo" value="${esc(pre.motivo || '')}" list="cgML"><datalist id="cgML">${usados.map(u => `<option value="${esc(u)}">`).join('')}</datalist></label>
-    <div class="two"><label>Valor<input id="cgV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="cgF" value="${esc(pre.fecha || todayIso())}"></label></div>
+    <div class="two"><label>Valor<input id="cgV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="cgF" min="${mesLimite()}-01" value="${esc(pre.fecha || todayIso())}"></label></div>
     <p class="hint">Suma al saldo del bolsillo. No cuenta como gasto ni como el ahorro mensual que se registra en Registrar.</p></div>`, 'Consignar');
   if ((await r0) !== 'ok') return;
   const vals = { bolsillo: $('#cgB').value, motivo: $('#cgM').value.trim(), valor: parseMoney($('#cgV').value) || 0, fecha: $('#cgF').value };
   if (!vals.valor || !vals.fecha || !vals.motivo) { toast(!vals.valor ? 'Falta el valor' : !vals.fecha ? 'Falta la fecha' : 'Falta el motivo'); return consigForm(vals); }
+  if (!fechaEditable(vals.fecha)) { toast(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta`); return consigForm(vals); }
   stage({ t: 'upsert', col: 'depositos', item: { id: Store.uid('dep'), ...vals } });
   toast(`${money(vals.valor)} a ${bs.find(b => b.id === vals.bolsillo).nombre} · recuerda Guardar cambios`);
 }
@@ -2261,7 +2285,8 @@ function gMeta(g, v) {
   return `<span class="gmeta" title="${mi.kind}: ${money(mi.meta)} al mes · ${pct(mi.r)}"><span class="mbar"><i class="${mi.st}" style="width:${Math.min(100, mi.r * 100)}%"></i></span><span class="st ${mi.st}">${mi.ic}</span>${esc(mi.txt)}</span>`;
 }
 function setCell(catId, a, m) {
-  const key = S.model.months[S.mi].key, cur = S.data.registros[key]?.[catId] || {}, ops = [];
+  const key = S.model.months[S.mi].key; if (!mesEditable(key)) return toast(`Ese mes es solo de consulta (se editan desde ${mesLimiteTxt()})`);
+  const cur = S.data.registros[key]?.[catId] || {}, ops = [];
   if ((+cur.anderson || 0) !== (a || 0)) ops.push({ t: 'valor', mes: key, cat: catId, persona: 'anderson', v: a || null });
   if ((+cur.merlis || 0) !== (m || 0)) ops.push({ t: 'valor', mes: key, cat: catId, persona: 'merlis', v: m || null });
   if (ops.length) stage(ops.length === 1 ? ops[0] : { t: 'batch', ops });
@@ -2603,6 +2628,7 @@ $('#regBody').addEventListener('click', e => {
 });
 $('#btnCopyPrev').onclick = () => {
   const key = S.model.months[S.mi].key, pk = S.model.months[S.mi - 1]?.key; if (!pk) return toast('No hay mes anterior');
+  if (!mesEditable(key)) return toast(`Ese mes es solo de consulta (se editan desde ${mesLimiteTxt()})`);
   const reg = S.data.registros[key] || {}, prev = S.data.registros[pk] || {}, ops = [];
   for (const c of S.data.categorias) { if (c.archivada || reg[c.id] || !prev[c.id]) continue; const [a, m] = valsFrom(c, +prev[c.id].anderson || 0, +prev[c.id].merlis || 0); if (a) ops.push({ t: 'valor', mes: key, cat: c.id, persona: 'anderson', v: a }); if (m) ops.push({ t: 'valor', mes: key, cat: c.id, persona: 'merlis', v: m }); }
   if (!ops.length) return toast('No hay nada vacío para copiar');
