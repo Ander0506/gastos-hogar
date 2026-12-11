@@ -250,8 +250,20 @@ table.data td.zero { color: var(--muted); }
 .drop { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: color-mix(in srgb, var(--page) 80%, transparent); backdrop-filter: blur(6px); }
 .drop.on { display: grid; }
 .drop div { border: 2px dashed var(--g1); border-radius: 24px; padding: 48px 64px; font-size: 18px; font-weight: 600; background: var(--surface); }
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .25s; z-index: 120; font-size: 13.5px; pointer-events: none; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--surface); padding: 10px 16px 10px 10px; border-radius: 14px; opacity: 0; transition: opacity .25s, transform .25s; z-index: 120; font-size: 13.5px; pointer-events: none; display: flex; align-items: center; gap: 10px; max-width: min(560px, calc(100vw - 24px)); box-shadow: 0 14px 38px -10px rgba(0,0,0,.45); }
+.toast[popover] { inset: auto auto 24px 50%; margin: 0; border: 0; overflow: visible; }
+.toast[popover]:not(:popover-open) { display: none; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
+.toast i { font-style: normal; font-weight: 800; font-size: 12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--g1); color: #fff; }
+.toast.ok i { background: var(--good); }
+.toast.warn { background: var(--warning); color: #1d1d1b; } .toast.warn i { background: #1d1d1b; color: var(--warning); }
+.toast.error { background: var(--critical); color: #fff; } .toast.error i { background: #fff; color: var(--critical); }
+@media (max-width: 700px) { .toast, .toast[popover] { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+.dlg-err { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; color: var(--ink);
+  background: color-mix(in srgb, var(--critical) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--critical) 38%, transparent); animation: errIn .3s ease-out; }
+.dlg-err b { width: 20px; height: 20px; border-radius: 50%; background: var(--critical); color: #fff; display: grid; place-items: center; font-size: 12px; flex: none; margin-top: 1px; }
+@keyframes errIn { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+#dlg .bad { border-color: var(--critical) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 22%, transparent) !important; }
 .kbd { font-size: 11px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--muted); }
 footer { color: var(--muted); font-size: 12px; margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
 
@@ -882,7 +894,7 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
   <button class="btn go" id="sbSave">Guardar cambios <span class="kbd">Ctrl+S</span></button>
 </div>
 <div class="tip" id="tip"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" popover="manual"></div>
 <input type="file" id="fileXlsx" accept=".xlsx,.xlsm" hidden>
 <input type="file" id="fileJson" accept=".json,application/json" hidden>
 
@@ -1341,7 +1353,21 @@ const mesEditable = k => k >= mesLimite();
 const fechaEditable = f => !!f && f.slice(0, 7) >= mesLimite();
 const mesLimiteTxt = () => { const k = mesLimite(); return `${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}`; };
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2800); };
+/* Avisos: ok (verde), info (azul), warn (amarillo) y error (rojo). Van en la capa superior (popover), así se leen aunque haya una ventana abierta. */
+const toast = (msg, type) => {
+  const t = $('#toast');
+  type ||= /^(No se pudo|Error)/i.test(msg) ? 'error' : /^(No |Falta|Ese mes|La fecha|Primero |Ya hay|El nombre|Escribe|Ese |Esa |Solo )/.test(msg) ? 'warn' : /Guardar cambios|^Listo|guardad|restaurad/i.test(msg) ? 'ok' : 'info';
+  clearTimeout(toast.h); clearTimeout(toast.h2);
+  t.className = 'toast ' + type; t.setAttribute('role', type === 'error' || type === 'warn' ? 'alert' : 'status');
+  t.innerHTML = `<i aria-hidden="true">${{ ok: '✓', info: 'i', warn: '!', error: '✕' }[type]}</i><span>${esc(msg)}</span>`;
+  raiseToast(); requestAnimationFrame(() => t.classList.add('on'));
+  toast.h = setTimeout(() => { t.classList.remove('on'); toast.h2 = setTimeout(() => { try { t.hidePopover?.(); } catch {} }, 300); }, type === 'error' || type === 'warn' ? 5000 : 2800);
+};
+// Lo vuelve a poner encima de todo (por ejemplo, después de abrir una ventana)
+function raiseToast() { const t = $('#toast'); try { if (t.showPopover) { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } } catch {} }
+/* Error de un formulario: se muestra dentro de la ventana al volver a abrirla, junto a la casilla que hay que corregir */
+let dlgErr = null;
+const formErr = (msg, campo) => { dlgErr = { msg, campo }; };
 const PHONE = matchMedia('(max-width: 700px)');
 const tip = {
   el: null, touch: false,
@@ -1374,7 +1400,16 @@ function ask(title, text, ok = 'Aceptar', o = {}) {
     $('#dlgOk').onclick = () => { d.close(); res('ok'); };
     $('#dlgNo').onclick = () => { d.close(); res('no'); };
     d.oncancel = () => res('no');
+    if (dlgErr) {
+      $('#dlgP').insertAdjacentHTML('afterbegin', `<div class="dlg-err" role="alert"><b aria-hidden="true">!</b><span>${esc(dlgErr.msg)}</span></div>`);
+    }
     d.showModal();
+    if (dlgErr) {
+      const f = dlgErr.campo && [...$('#dlgP').querySelectorAll(dlgErr.campo)].find(x => !x.closest('[hidden]'));
+      if (f) { f.classList.add('bad'); f.focus(); f.addEventListener('input', () => f.classList.remove('bad'), { once: true }); f.addEventListener('change', () => f.classList.remove('bad'), { once: true }); }
+      dlgErr = null;
+    }
+    if ($('#toast').matches?.(':popover-open')) raiseToast();
   });
 }
 
@@ -2404,8 +2439,8 @@ async function pagoForm(pre = {}) {
   if ((await r0) !== 'ok') return;
   const b = B(), v = venc(), dc = deuda(), valor = parseMoney($('#pfV').value) || 0, fecha = $('#pfF').value, motivo = v ? v.tipo : dc ? 'Cuota ' + dc.nombre : ($('#pfM')?.value || '').trim(), next = $('#pfN')?.value || '';
   const vals = { bolsillo: b.id, valor, fecha, motivo: v || dc ? '' : motivo, venc: v?.id, deuda: dc?.id, next };
-  if (!valor || !fecha || !motivo) { toast(!valor ? 'Falta el valor' : !fecha ? 'Falta la fecha' : 'Falta el motivo'); return pagoForm(vals); }
-  if (!fechaEditable(fecha)) { toast(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta`); return pagoForm(vals); }
+  if (!valor || !fecha || !motivo) { formErr(!valor ? 'Falta el valor del pago' : !fecha ? 'Falta la fecha' : 'Falta el motivo', !valor ? '#pfV' : !fecha ? '#pfF' : '#pfM, #pfS'); return pagoForm(vals); }
+  if (!fechaEditable(fecha)) { formErr(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta.${v ? ` Si solo quieren marcar ${v.tipo} como pagado sin descontarlo del ahorro, escriban «Pagado» en su fecha en Carro → Fechas de vencimiento.` : ''}`, '#pfF'); return pagoForm(vals); }
   const ops = [{ t: 'upsert', col: 'pagosAhorro', item: { id: Store.uid('pago'), bolsillo: b.id, fecha, valor, motivo, ...(v ? { venc: v.id } : {}), ...(dc ? { deuda: dc.id } : {}) } }];
   if (v) {
     const it = Store.clone(v), cur = vencActual(it);
@@ -2431,8 +2466,8 @@ async function consigForm(pre = {}) {
     <p class="hint">Suma al saldo del bolsillo. No cuenta como gasto ni como el ahorro mensual que se registra en Registrar.</p></div>`, 'Consignar');
   if ((await r0) !== 'ok') return;
   const vals = { bolsillo: $('#cgB').value, motivo: $('#cgM').value.trim(), valor: parseMoney($('#cgV').value) || 0, fecha: $('#cgF').value };
-  if (!vals.valor || !vals.fecha || !vals.motivo) { toast(!vals.valor ? 'Falta el valor' : !vals.fecha ? 'Falta la fecha' : 'Falta el motivo'); return consigForm(vals); }
-  if (!fechaEditable(vals.fecha)) { toast(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta`); return consigForm(vals); }
+  if (!vals.valor || !vals.fecha || !vals.motivo) { formErr(!vals.valor ? 'Falta el valor' : !vals.fecha ? 'Falta la fecha' : 'Falta el motivo', !vals.valor ? '#cgV' : !vals.fecha ? '#cgF' : '#cgM'); return consigForm(vals); }
+  if (!fechaEditable(vals.fecha)) { formErr(`La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta`, '#cgF'); return consigForm(vals); }
   stage({ t: 'upsert', col: 'depositos', item: { id: Store.uid('dep'), ...vals } });
   toast(`${money(vals.valor)} a ${bs.find(b => b.id === vals.bolsillo).nombre} · recuerda Guardar cambios`);
 }
@@ -2475,8 +2510,8 @@ async function cdatForm(pre = {}) {
   const capital = reg ? (parseMoney($('#cdC')?.value) || sum(o.map(x => x.valor))) : sum(o.map(x => x.valor));
   const vals = { inicio, fin, rendimiento, capital, origen: Object.fromEntries(o.map(x => [x.bolsillo, x.valor])) };
   const falta = !inicio || !fin ? 'Faltan las fechas' : fin <= inicio ? 'El vencimiento debe ser después de la apertura' : !capital ? (reg ? 'Falta el capital' : 'Escribe cuánto es de cada bolsillo') : '';
-  if (falta) { toast(falta); return cdatForm(vals); }
-  if (!reg) { const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { toast(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return cdatForm(vals); } }
+  if (falta) { formErr(falta); return cdatForm(vals); }
+  if (!reg) { const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { formErr(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return cdatForm(vals); } }
   stage({ t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio, fin, capital, rendimiento, origen: o, estado: reg ? 'registro' : 'abierto' } });
   toast(`CDAT de ${money(capital)}${reg ? ' guardado como registro' : ' abierto'} · recuerda Guardar cambios`);
 }
@@ -2502,7 +2537,7 @@ async function cdatRenovar(id, pre = {}) {
   if (res !== 'ok') return;
   const rendA = rA(), rendN = parseMoney($('#rnN').value), fin = $('#rnF').value, re = reinv(), vals = { rendA: conocido ? undefined : rendA, rendN, fin, reinv: re };
   const falta = rendA == null ? 'Falta el rendimiento del CDAT que venció' : rendN == null ? 'Falta el rendimiento del nuevo CDAT' : !fin || fin <= c.fin ? 'El nuevo vencimiento debe ser después de la apertura' : '';
-  if (falta) { toast(falta); return cdatRenovar(id, vals); }
+  if (falta) { formErr(falta); return cdatRenovar(id, vals); }
   const origen = Store.clone(c.origen || []);
   if (re && rendA > 0 && rB) { const x = origen.find(o => o.bolsillo === rB.id); if (x) x.valor = (+x.valor || 0) + rendA; else origen.push({ bolsillo: rB.id, valor: rendA }); }
   stage({ t: 'batch', ops: [
@@ -2518,7 +2553,7 @@ async function cdatRetirar(id, pre = {}) {
     <label>Rendimiento que pagó<input id="rtR" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${r != null ? num(r) || '0' : ''}"></label></div>`, 'Retirar');
   if ((await r0) !== 'ok') return;
   const rend = parseMoney($('#rtR').value);
-  if (rend == null) { toast('Falta el rendimiento'); return cdatRetirar(id, {}); }
+  if (rend == null) { formErr('Falta el rendimiento'); return cdatRetirar(id, {}); }
   stage({ t: 'upsert', col: 'cdat', item: { ...Store.clone(c), rendimiento: rend, estado: 'retirado' } });
   toast(`CDAT retirado: ${money(+c.capital)} vuelven a los bolsillos · recuerda Guardar cambios`);
 }
@@ -2576,8 +2611,8 @@ async function prestamoForm(pre = {}) {
   const vals = { persona: $('#prP').value.trim(), fecha: $('#prF').value, tasa: parsePct($('#prT').value), nota: $('#prN').value.trim(), origen: Object.fromEntries(o.map(x => [x.bolsillo, x.valor])),
     fuente: tarjeta ? 'tarjeta' : 'ahorros', capital, tarjeta: tarjeta ? $('#prK').value.trim() : '' };
   const falta = !vals.persona ? 'Falta a quién se le presta' : !vals.fecha ? 'Falta la fecha' : vals.fecha > todayIso() ? 'La fecha no puede ser futura' : !vals.tasa ? 'Falta el interés mensual' : !capital ? (tarjeta ? 'Escribe cuánto se prestó' : 'Escribe cuánto sale de cada bolsillo') : '';
-  if (falta) { toast(falta); return prestamoForm(vals); }
-  const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { toast(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return prestamoForm(vals); }
+  if (falta) { formErr(falta); return prestamoForm(vals); }
+  const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { formErr(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return prestamoForm(vals); }
   stage({ t: 'upsert', col: 'prestamos', item: { id: Store.uid('prest'), persona: vals.persona, fecha: vals.fecha, tasa: vals.tasa, capital, origen: o, pagos: [],
     ...(tarjeta ? { fuente: 'tarjeta', ...(vals.tarjeta ? { tarjeta: vals.tarjeta } : {}) } : {}), ...(vals.nota ? { nota: vals.nota } : {}) } });
   toast(`Préstamo a ${vals.persona}: ${money(capital)} · recuerda Guardar cambios`);
@@ -2596,7 +2631,7 @@ async function pagoPrestForm(pre = {}) {
   if ((await r0) !== 'ok') return;
   const p = S.data.prestamos.find(x => x.id === $('#ppP').value), valor = parseMoney($('#ppV').value) || 0, fecha = $('#ppF').value, vals = { prestamo: p.id, valor, fecha };
   const falta = !valor ? 'Falta el valor' : !fecha ? 'Falta la fecha' : fecha > todayIso() ? 'La fecha no puede ser futura' : fecha < p.fecha ? 'La fecha es anterior al préstamo' : !fechaEditable(fecha) ? `La fecha debe ser desde ${mesLimiteTxt()}: los meses anteriores son solo de consulta` : '';
-  if (falta) { toast(falta); return pagoPrestForm(vals); }
+  if (falta) { formErr(falta); return pagoPrestForm(vals); }
   // ¿Llegó después de un corte? Se puede contar como pagado ese día y perdonar el interés de la demora
   const pago = { id: Store.uid('pp'), fecha, valor };
   let corte = null; for (let k = 1; ; k++) { const c = masMeses(p.fecha, k); if (c >= fecha) break; corte = c; }
