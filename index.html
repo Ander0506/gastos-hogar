@@ -192,6 +192,16 @@ section { margin-top: 28px; }
 
 /* Ahorros y carro */
 .pocket .val { font-size: 24px; font-weight: 650; letter-spacing: -.02em; margin: 2px 0; }
+.pocket .pk-cdat { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-2); padding: 7px 0 0; margin-top: 8px; border-top: 1px dashed var(--grid); }
+.pocket .pk-cdat b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ah-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ah-sum > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ah-sum > div + div { border-left: 1px solid var(--grid); padding-left: 16px; }
+.ah-sum .lab { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.ah-sum .v { font-size: 24px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ah-sum .v.tot { font-size: 28px; font-weight: 750; }
+.ah-sum small { font-size: 12px; color: var(--muted); }
+@media (max-width: 700px) { .ah-sum { grid-template-columns: 1fr; gap: 12px; } .ah-sum > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--grid); padding-top: 12px; } }
 .dep { max-height: 360px; overflow: auto; margin-top: 6px; }
 .dep-r { display: grid; grid-template-columns: 92px 100px 1fr; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--grid); font-size: 13px; cursor: pointer; }
 .dep-r .note { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
@@ -425,6 +435,22 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 .pform .money-in { text-align: left; }
 .pform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pform .hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pform .olab { font-size: 12.5px; color: var(--muted); }
+.pform .okmsg { margin: 0; font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--good) 12%, var(--surface-2)); border-radius: 10px; padding: 10px 12px; }
+.pform .olab b { color: var(--ink); }
+.pform .orig { display: flex; flex-direction: column; gap: 6px; margin-top: -4px; }
+.pform label.orow { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+.pform .orow span { display: flex; flex-direction: column; color: var(--ink); font-size: 14px; min-width: 0; }
+.pform .orow small { color: var(--muted); font-size: 12px; }
+.pform .orow input { max-width: 150px; text-align: right; }
+/* Configurar → CDAT */
+.pill.warn { background: color-mix(in srgb, var(--warning) 24%, var(--surface-2)); color: var(--ink); }
+.pill.ok { background: color-mix(in srgb, var(--good) 18%, var(--surface-2)); }
+.cdt .cest small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.cdt .corig { font-size: 12.5px; color: var(--ink-2); }
+.cdt .corig small { color: var(--muted); }
+.et .acts .btn.sm { width: auto; height: 30px; padding: 0 10px; margin-right: 6px; box-shadow: none; border: 1px solid var(--border); color: var(--ink); font-size: 12.5px; }
+.et .acts .btn.sm.primary { background: var(--ink); color: var(--surface); border-color: transparent; }
 #pfNext:empty { display: none; }
 #pfNext { display: flex; flex-direction: column; gap: 6px; }
 .pk-now { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
@@ -647,14 +673,16 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
   </section>
 
   <section id="ahorros">
-    <div class="sec-h"><h2>Ahorros e inversión</h2><p>Bolsillos · CDAT · consignaciones</p></div>
-    <div class="grid g-3" id="pockets"></div>
+    <div class="sec-h"><h2>Ahorros e inversión</h2><p>Bolsillos · consignaciones · CDAT · bitácora</p></div>
+    <div class="card ah-sum" id="ahSum"></div>
+    <div class="grid g-3" id="pockets" style="margin-top:16px"></div>
+    <div class="card" id="ahDepC" style="margin-top:16px" hidden><h3>Consignaciones</h3><p class="sub" id="ahDepSub"></p><div class="dep" id="ahDep"></div></div>
     <div class="card" id="ahPagosC" style="margin-top:16px" hidden><h3>Pagos con ahorros</h3><p class="sub" id="ahPagosSub"></p><div class="dep" id="ahPagos"></div></div>
     <div class="grid g-2" style="margin-top:16px">
       <div class="card"><h3>CDAT</h3><p class="sub" id="cdatSub"></p>
         <div class="legend"><span><span class="sw" style="background:var(--cap)"></span> Capital invertido</span><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span></div>
         <div class="chart" id="cdat"></div><div class="cdat-hero" id="cdatHero"></div></div>
-      <div class="card"><h3>Consignaciones a la cuenta</h3><p class="sub" id="depSub"></p><div class="dep" id="dep"></div></div>
+      <div class="card"><h3>Bitácora</h3><p class="sub" id="depSub"></p><div class="dep" id="dep"></div></div>
     </div>
   </section>
 
@@ -950,7 +978,8 @@ const Store = (() => {
   const uid = p => p + '-' + Math.random().toString(36).slice(2, 8);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
-  const COLS = ['grupos', 'categorias', 'bolsillos', 'cdat', 'consignaciones', 'vencimientos', 'personas', 'pagosAhorro', 'abonos', 'intereses'];
+  // «consignaciones» guarda la bitácora (notas sueltas, nombre viejo); «depositos» son las consignaciones a un bolsillo
+  const COLS = ['grupos', 'categorias', 'bolsillos', 'cdat', 'consignaciones', 'depositos', 'vencimientos', 'personas', 'pagosAhorro', 'abonos', 'intereses'];
   const SECCIONES = ['metas', 'tendencia', 'composicion', 'pareja', 'calor', 'servicios', 'deudas', 'ahorros', 'carro', 'datos'];
 
   function empty() {
@@ -959,7 +988,8 @@ const Store = (() => {
       meta: { nombre: 'Gastos del hogar', moneda: 'COP', rev: 0, actualizado: null, actualizadoPor: null, secciones: Object.fromEntries(SECCIONES.map(s => [s, true])) },
       personas: [{ id: 'anderson', nombre: 'Anderson', ingreso: 0 }, { id: 'merlis', nombre: 'Merlis', ingreso: 0 }],
       grupos: [], categorias: [], registros: {}, bolsillos: [], cdat: [], consignaciones: [], vencimientos: [],
-      pagosAhorro: [], abonos: [], intereses: []   // pagos hechos con un bolsillo · abonos extra a capital · intereses de cada cuota
+      pagosAhorro: [], abonos: [], intereses: [],  // pagos hechos con un bolsillo · abonos extra a capital · intereses de cada cuota
+      depositos: []                                // consignaciones a un bolsillo (la primera suele ser el «Saldo de partida»)
     };
   }
 
@@ -990,7 +1020,7 @@ const Store = (() => {
         reg[id] = {}; if (va) reg[id].anderson = va; if (vm) reg[id].merlis = vm;
       });
     });
-    d.bolsillos = m.pockets.map(p => ({ id: slug('bolsillo-' + p.name), nombre: p.name, saldo: p.value }));
+    d.bolsillos = m.pockets.map(p => ({ id: slug('bolsillo-' + p.name), nombre: p.name, saldo: p.value }));   // validate() lo pasa a una consignación
     d.cdat = m.cdat.map((c, i) => ({ id: 'cdat-' + (i + 1), inicio: iso(c.start), fin: iso(c.end), capital: c.inicial, rendimiento: c.rend }));
     d.consignaciones = m.deposits.map((x, i) => ({ id: 'cons-' + (i + 1), fecha: iso(x.date), valor: x.value, nota: x.note }));
     d.vencimientos = m.car.map(c => ({ id: slug(c.tipo), tipo: c.tipo, fechas: c.dates.map(f => ({ fecha: iso(f.date), nota: f.note })) }));
@@ -1004,6 +1034,18 @@ const Store = (() => {
     const e = empty();
     for (const k of Object.keys(e)) if (d[k] == null) d[k] = e[k];
     d.meta.secciones = Object.assign({}, e.meta.secciones, d.meta.secciones);
+    // El saldo de partida ya no se edita: pasa a ser la primera consignación del bolsillo (id fijo, para que dos equipos no la dupliquen)
+    for (const b of d.bolsillos) {
+      if (b.saldo == null) continue;
+      const id = 'dep-partida-' + b.id;
+      if (+b.saldo && !d.depositos.some(x => x.id === id)) d.depositos.push({ id, bolsillo: b.id, fecha: b.desde ? b.desde + '-01' : iso(new Date()), motivo: 'Saldo de partida', valor: +b.saldo });
+      delete b.saldo;
+    }
+    // Bolsillo de los rendimientos de los CDAT: siempre existe
+    if (!d.bolsillos.some(b => b.rend)) {
+      const b = d.bolsillos.find(x => slug(x.nombre) === 'rendimientos');
+      if (b) b.rend = true; else d.bolsillos.push({ id: 'bolsillo-rendimientos', nombre: 'Rendimientos', rend: true });
+    }
     return d;
   }
 
@@ -1032,20 +1074,35 @@ const Store = (() => {
     const pd = s => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
     return {
       source: 'gastos-hogar.json', months, groups, series,
-      pockets: d.bolsillos.map(b => pocket(d, b)),
-      cdat: d.cdat.filter(c => c.inicio && c.fin).map(c => ({ start: pd(c.inicio), end: pd(c.fin), inicial: +c.capital || 0, rend: +c.rendimiento || 0, final: (+c.capital || 0) + (+c.rendimiento || 0) })).sort((a, b) => a.start - b.start),
+      pockets: (mv => d.bolsillos.map(b => pocket(d, b, mv)))(cdatMov(d)),
+      cdat: d.cdat.filter(c => c.inicio && c.fin).map(c => ({ id: c.id, estado: c.estado || 'registro', start: pd(c.inicio), end: pd(c.fin), inicial: +c.capital || 0, rend: +c.rendimiento || 0, final: (+c.capital || 0) + (+c.rendimiento || 0) })).sort((a, b) => a.start - b.start),
       deposits: d.consignaciones.filter(x => x.fecha).map(x => ({ date: pd(x.fecha), value: +x.valor || 0, note: x.nota || '' })),
       car: d.vencimientos.map(v => ({ tipo: v.tipo, dates: (v.fechas || []).filter(f => f.fecha).map(f => ({ date: pd(f.fecha), note: f.nota || '' })) })),
       personas: d.personas
     };
   }
 
-  /* Saldo de un bolsillo: saldo de partida + aportes de su categoría de ahorro desde «desde» − pagos hechos con él */
-  function pocket(d, b) {
-    const base = +b.saldo || 0, cat = b.categoria, desde = cat ? (b.desde || '9999-99') : null;
+  /* CDAT: solo mueven plata los que tienen estado abierto, renovado o retirado; los viejos (sin estado) y los «registro» son historial.
+     abierto: el capital sale de los bolsillos de origen (una renovación no lo vuelve a sacar) · renovado: su rendimiento va a
+     Rendimientos y el capital sigue en el CDAT nuevo · retirado: el capital vuelve a cada bolsillo y el rendimiento va a Rendimientos */
+  const CDAT_MUEVE = new Set(['abierto', 'renovado', 'retirado']);
+  function cdatMov(d) {
+    const rid = d.bolsillos.find(b => b.rend)?.id, out = {}, rend = {}, add = (o, id, v) => { if (id) o[id] = (o[id] || 0) + v; };
+    for (const c of d.cdat) {
+      if (!CDAT_MUEVE.has(c.estado)) continue;
+      for (const o of c.origen || []) { if (!c.de) add(out, o.bolsillo, +o.valor || 0); if (c.estado === 'retirado') add(out, o.bolsillo, -(+o.valor || 0)); }
+      if (c.estado !== 'abierto') add(rend, rid, +c.rendimiento || 0);
+    }
+    return { out, rend };
+  }
+  /* Saldo de un bolsillo: consignaciones + aportes de su categoría de ahorro desde «desde» − pagos hechos con él − lo que está en un CDAT + rendimientos */
+  function pocket(d, b, mv) {
+    const cat = b.categoria, desde = cat ? (b.desde || '9999-99') : null;
+    const dep = (d.depositos || []).filter(x => x.bolsillo === b.id).reduce((s, x) => s + (+x.valor || 0), 0);
     const aportes = cat ? Object.entries(d.registros).filter(([k]) => k >= desde).reduce((s, [, r]) => s + (+r[cat]?.anderson || 0) + (+r[cat]?.merlis || 0), 0) : 0;
     const pagos = (d.pagosAhorro || []).filter(p => p.bolsillo === b.id).reduce((s, p) => s + (+p.valor || 0), 0);
-    return { id: b.id, name: b.nombre, base, aportes, pagos, desde, cat, value: base + aportes - pagos };
+    const cdat = mv.out[b.id] || 0, rend = mv.rend[b.id] || 0;
+    return { id: b.id, name: b.nombre, rendB: !!b.rend, dep, aportes, pagos, cdat, rend, desde, cat, value: dep + aportes - pagos - cdat + rend };
   }
 
   /* Operaciones: todo cambio pasa por aquí, para poder deshacer y re-aplicar sobre la versión del otro */
@@ -1570,6 +1627,7 @@ function renderInsights(p, i) {
     const med = nz[Math.floor(nz.length / 2)];
     r.v.forEach((v, k) => { if (v >= med * 4 && v - med > 300000) out.push(['?', `Revisa este dato: <b>${esc(r.cat)}</b> en <b>${mLabel(ms[k])}</b> tiene <b>${money(v)}</b>, cuando lo normal es ${money(med)}.${Math.abs(v / med - 10) < 0.5 ? ' ¿Un cero de más?' : ''}`]); });
   }
+  for (const c of S.data.cdat.filter(cdatVencido)) out.unshift(['⏳', `Venció un CDAT de <b>${money(+c.capital)}</b> el ${fIso(c.fin)}: renuévalo o retíralo en <b>Configurar → CDAT</b>.`]);
   const miss = missing(p, i);
   if (miss.length) out.push(['!', `Faltan por registrar en ${MES[m.m - 1]}: <b>${esc(miss.join(', '))}</b> (tenían valor el mes anterior).`]);
   $('#insights').innerHTML = out.map(([ic, t], k) => `<div class="ins" style="animation-delay:${k * 60}ms"><span class="ic">${ic}</span><span>${t}</span></div>`).join('');
@@ -1786,17 +1844,27 @@ function renderSvc(p, i) {
 function renderSavings() {
   const m = S.model, tot = sum(m.pockets.map(x => x.value)), mx = Math.max(...m.pockets.map(x => x.value), 1);
   const mk = k => { const [y, mo] = k.split('-').map(Number); return `${MES3[mo - 1]} ${y}`; };
-  const how = x => [x.cat && x.aportes ? `+${money(x.aportes)} aportado desde ${mk(x.desde)}` : x.cat ? `Suma aportes desde ${mk(x.desde)}` : '', x.pagos ? `−${money(x.pagos)} pagado` : ''].filter(Boolean).join(' · ');
-  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} del total ahorrado (${money(tot)})${how(x) ? '<br>' + how(x) : ''}</div><div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
+  const how = x => [x.dep ? `+${money(x.dep)} consignado` : '', x.cat && x.aportes ? `+${money(x.aportes)} aportado desde ${mk(x.desde)}` : x.cat ? `Suma aportes desde ${mk(x.desde)}` : '', x.rend ? `+${money(x.rend)} de CDAT` : '', x.pagos ? `−${money(x.pagos)} pagado` : ''].filter(Boolean).join(' · ');
+  // CDAT abiertos: capital invertido y rendimiento que llega a Rendimientos cuando vencen
+  const enC = sum(m.pockets.map(x => x.cdat)), abiertos = S.data.cdat.filter(c => c.estado === 'abierto'), porLlegar = sum(abiertos.map(c => +c.rendimiento || 0));
+  $('#ahSum').innerHTML = `<div><div class="lab">Disponible en bolsillos <small>(sin CDAT)</small></div><div class="v">${money(tot)}</div><small>${m.pockets.length} ${m.pockets.length === 1 ? 'bolsillo' : 'bolsillos'}</small></div>
+    <div><div class="lab"><span class="sw" style="background:var(--cap)"></span> En CDAT</div><div class="v">${money(enC)}</div><small>${abiertos.length ? `${abiertos.length} ${abiertos.length === 1 ? 'abierto' : 'abiertos'}${porLlegar ? ` · +${money(porLlegar)} de rendimiento al vencer` : ''}` : 'Nada invertido ahora'}</small></div>
+    <div><div class="lab">Total ahorrado <small>(con CDAT)</small></div><div class="v tot">${money(tot + enC)}</div><small>${tot + enC ? pct(enC / (tot + enC)) + ' está en CDAT' : ''}</small></div>`;
+  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} de lo disponible${how(x) ? '<br>' + how(x) : ''}${x.rendB && porLlegar ? `<br>+${money(porLlegar)} llegan cuando venzan los CDAT abiertos` : ''}</div>${x.cdat ? `<div class="pk-cdat"><span>En CDAT <b>${money(x.cdat)}</b></span><span>Con CDAT <b>${money(x.value + x.cdat)}</b></span></div>` : ''}<div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
   const pg = [...(S.data.pagosAhorro || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
   $('#ahPagosC').hidden = !pg.length;
   $('#ahPagosSub').textContent = `${pg.length} ${pg.length === 1 ? 'pago' : 'pagos'} · ${money(sum(pg.map(x => +x.valor || 0)))} en total · no cuentan como gasto del mes`;
+  const dp = [...(S.data.depositos || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  $('#ahDepC').hidden = !dp.length;
+  $('#ahDepSub').textContent = `${dp.length} ${dp.length === 1 ? 'consignación' : 'consignaciones'} · ${money(sum(dp.map(x => +x.valor || 0)))} en total · por fuera del ahorro mensual`;
+  $('#ahDep').innerHTML = dp.map(x => `<div class="dep-r pg"><span style="color:var(--ink-2)">${fIso(x.fecha)}</span><b class="num" style="text-align:left">${money(+x.valor || 0)}</b><span class="note"><b>${esc(bn(x.bolsillo))}</b> · ${esc(x.motivo || '—')}</span></div>`).join('');
   $('#ahPagos').innerHTML = pg.map(x => `<div class="dep-r pg"><span style="color:var(--ink-2)">${fIso(x.fecha)}</span><b class="num" style="text-align:left">${money(+x.valor || 0)}</b><span class="note"><b>${esc(bn(x.bolsillo))}</b> · ${esc(x.motivo || '—')}</span></div>`).join('');
   // CDAT
   const c = m.cdat, el = $('#cdat');
   if (c.length) {
     const rend = sum(c.map(x => x.rend));
-    $('#cdatSub').textContent = `${c.length} renovaciones · pasa el mouse por cada barra para ver el detalle`;
+    const ab = c.filter(x => x.estado === 'abierto'), venc = ab.filter(x => dIso(x.end) <= todayIso());
+    $('#cdatSub').innerHTML = `${c.length} renovaciones${ab.length ? ` · <b>${ab.length} ${ab.length === 1 ? 'abierto' : 'abiertos'}</b> por ${money(sum(ab.map(x => x.inicial)))}` : ''}${venc.length ? ` · <b style="color:var(--warning)">${venc.length === 1 ? '1 vencido' : venc.length + ' vencidos'}: renuévalo o retíralo en Configurar → CDAT</b>` : ''} · pasa el mouse por cada barra para ver el detalle`;
     const u = c.at(-1);
     $('#cdatHero').innerHTML = `<div><div class="lab"><span class="sw" style="background:var(--rend)"></span> Rendimiento total ganado</div><div class="big">${money(rend)}</div><div class="lab">en ${c.length} renovaciones · desde ${MES3[c[0].start.getMonth()]} ${c[0].start.getFullYear()}</div></div>
       <div><div class="lab">Valor al cierre del último CDAT</div><div class="mid">${money(u.final)}</div><div class="lab">último periodo +${money(u.rend)} (${pct(u.rend / (u.inicial || 1), 2)})</div></div>`;
@@ -1815,7 +1883,7 @@ function renderSavings() {
     el.querySelectorAll('rect[data-n]').forEach(r => { const x = c[+r.dataset.n]; r.onmousemove = e => tip.show(e, `<div class="t">${fDate(x.start)} → ${fDate(x.end)}</div><div class="r"><span><span class="sw" style="background:var(--cap)"></span> Capital</span><span>${money(x.inicial)}</span></div><div class="r"><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span><span>${money(x.rend)}</span></div><div class="r tot"><span>Valor final</span><span>${money(x.final)}</span></div><div class="r"><span>Tasa del periodo</span><span>${pct(x.rend / x.inicial, 2)}</span></div>`); r.onmouseleave = () => tip.hide(); });
   } else { $('#cdatSub').textContent = 'Sin datos de CDAT.'; el.innerHTML = ''; $('#cdatHero').innerHTML = ''; }
   const d = m.deposits;
-  $('#depSub').textContent = d.length ? `${d.length} consignaciones · ${money(sum(d.map(x => x.value)))} en total · clic para ver la nota completa` : 'Sin consignaciones.';
+  $('#depSub').textContent = d.length ? `${d.length} ${d.length === 1 ? 'nota' : 'notas'} · solo apuntes, no cambian los saldos · clic para ver la nota completa` : 'Sin notas.';
   $('#dep').innerHTML = [...d].sort((a, b) => b.date - a.date).map(x => `<div class="dep-r"><span style="color:var(--ink-2)">${fDate(x.date)}</span><b class="num" style="text-align:left">${money(x.value)}</b><span class="note">${esc(x.note || '—')}</span></div>`).join('');
   $('#dep').querySelectorAll('.dep-r').forEach(r => r.onclick = () => r.classList.toggle('open'));
 }
@@ -1943,6 +2011,12 @@ function renderReg() {
     h += '</div>';
   });
   if (S.data.bolsillos.length) {
+    const deps = S.data.depositos.filter(x => (x.fecha || '').startsWith(key)).sort((x, y) => (x.fecha || '').localeCompare(y.fecha || ''));
+    const bnd = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
+    h += `<div class="card reg-g pagos"><div class="gh"><span class="sw" style="background:var(--cap)"></span>Consignaciones a ahorros<small class="gmode">entran al bolsillo · no son gasto ni ahorro mensual</small><span class="tot">${money(sum(deps.map(x => +x.valor || 0)))}</span></div>`;
+    for (const x of deps) h += `<div class="pago-r${chg.items.has('depositos|' + x.id) ? ' changed' : ''}"><span class="f">${esc(fIso(x.fecha))}</span><span class="b">${esc(bnd(x.bolsillo))}</span><span class="m" title="${esc(x.motivo || '')}">${esc(x.motivo || '—')}</span><b class="v">${money(+x.valor || 0)}</b><button class="x" data-deldep="${x.id}" title="Eliminar esta consignación">×</button></div>`;
+    if (!deps.length) h += `<div class="pago-empty">Nada consignado a los ahorros en ${mLabel(ms[i])}.</div>`;
+    h += `<div class="addcat"><button class="link" data-consig>+ Consignar a un ahorro</button></div></div>`;
     const pagos = S.data.pagosAhorro.filter(x => (x.fecha || '').startsWith(key)).sort((x, y) => (x.fecha || '').localeCompare(y.fecha || ''));
     const bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
     h += `<div class="card reg-g pagos"><div class="gh"><span class="sw" style="background:var(--rend)"></span>Pagos con ahorros<small class="gmode">salen del bolsillo · no cuentan como gasto del mes</small><span class="tot">${money(sum(pagos.map(x => +x.valor || 0)))}</span></div>`;
@@ -2073,6 +2147,98 @@ async function pagoForm(pre = {}) {
   stage(ops.length === 1 ? ops[0] : { t: 'batch', ops });
   toast(`${motivo}: ${money(valor)} del bolsillo ${b.nombre} · recuerda Guardar cambios`);
 }
+/* Consignar a un bolsillo: el bolsillo y el motivo son obligatorios. Queda pendiente hasta «Guardar cambios». */
+async function consigForm(pre = {}) {
+  const bs = S.data.bolsillos; if (!bs.length) return toast('Primero crea un bolsillo en Configurar → Bolsillos de ahorro');
+  const saldo = id => S.model.pockets.find(p => p.id === id)?.value || 0;
+  const b0 = pre.bolsillo || bs.find(b => !b.rend)?.id || bs[0].id;
+  const usados = [...new Set(['Saldo de partida', ...S.data.depositos.map(x => x.motivo).filter(Boolean)])];
+  const r0 = ask('Consignar a un ahorro', `<div class="pform">
+    <label>Bolsillo<select id="cgB">${bs.map(b => `<option value="${b.id}" ${b.id === b0 ? 'selected' : ''}>${esc(b.nombre)} · hoy ${money(saldo(b.id))}</option>`).join('')}</select></label>
+    <label>Motivo<input type="text" id="cgM" placeholder="Ej. prima, bono, venta, regalo" value="${esc(pre.motivo || '')}" list="cgML"><datalist id="cgML">${usados.map(u => `<option value="${esc(u)}">`).join('')}</datalist></label>
+    <div class="two"><label>Valor<input id="cgV" class="money-in" inputmode="numeric" placeholder="0" value="${pre.valor ? num(pre.valor) : ''}"></label><label>Fecha<input type="date" id="cgF" value="${esc(pre.fecha || todayIso())}"></label></div>
+    <p class="hint">Suma al saldo del bolsillo. No cuenta como gasto ni como el ahorro mensual que se registra en Registrar.</p></div>`, 'Consignar');
+  if ((await r0) !== 'ok') return;
+  const vals = { bolsillo: $('#cgB').value, motivo: $('#cgM').value.trim(), valor: parseMoney($('#cgV').value) || 0, fecha: $('#cgF').value };
+  if (!vals.valor || !vals.fecha || !vals.motivo) { toast(!vals.valor ? 'Falta el valor' : !vals.fecha ? 'Falta la fecha' : 'Falta el motivo'); return consigForm(vals); }
+  stage({ t: 'upsert', col: 'depositos', item: { id: Store.uid('dep'), ...vals } });
+  toast(`${money(vals.valor)} a ${bs.find(b => b.id === vals.bolsillo).nombre} · recuerda Guardar cambios`);
+}
+
+/* ===== CDAT ===== */
+const dIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const rendBolsillo = () => S.data.bolsillos.find(b => b.rend);
+const cdatVencido = c => c.estado === 'abierto' && c.fin && c.fin <= todayIso();
+const cdatOrigen = c => (c.origen || []).filter(o => +o.valor > 0).map(o => `${S.data.bolsillos.find(b => b.id === o.bolsillo)?.nombre || '—'} ${money(+o.valor)}`).join(' · ');
+// Mismo plazo, contado desde el vencimiento: de enero a junio → de junio a diciembre (mismo día del mes)
+const masMeses = (s, n) => { const [y, m, d] = s.split('-').map(Number); return dIso(new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate()))); };
+function mismoPlazo(ini, fin) {
+  const [y1, m1, d1] = ini.split('-').map(Number), [y2, m2, d2] = fin.split('-').map(Number), n = (y2 - y1) * 12 + m2 - m1;
+  return n >= 1 ? masMeses(fin, n) : dIso(new Date(y2, m2 - 1, d2 + Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000)));
+}
+async function cdatForm(pre = {}) {
+  const bs = S.data.bolsillos; if (!bs.length) return toast('Primero crea un bolsillo en Configurar → Bolsillos de ahorro');
+  const saldo = id => S.model.pockets.find(p => p.id === id)?.value || 0, o0 = pre.origen || {};
+  const ini = pre.inicio || todayIso();
+  const r0 = ask('Nuevo CDAT', `<div class="pform">
+    <div class="two"><label>Apertura<input type="date" id="cdI" value="${esc(ini)}"></label><label>Vencimiento<input type="date" id="cdF" value="${esc(pre.fin || masMeses(ini, 6))}"></label></div>
+    <div class="olab">¿De qué bolsillos sale la plata?</div>
+    <div class="orig">${bs.map(b => `<label class="orow"><span>${esc(b.nombre)}<small>hoy ${money(saldo(b.id))}</small></span><input class="money-in" data-ob="${b.id}" inputmode="numeric" placeholder="0" value="${o0[b.id] ? num(o0[b.id]) : ''}"></label>`).join('')}</div>
+    <div id="cdCap"></div>
+    <label>Rendimiento que paga<input id="cdR" class="money-in" inputmode="numeric" placeholder="Opcional: se puede poner después" value="${pre.rendimiento ? num(pre.rendimiento) : ''}"></label>
+    <p class="hint" id="cdH"></p></div>`, 'Crear');
+  const origen = () => [...document.querySelectorAll('#dlgP [data-ob]')].map(i => ({ bolsillo: i.dataset.ob, valor: parseMoney(i.value) || 0 })).filter(o => o.valor > 0);
+  const registro = () => !!$('#cdF').value && $('#cdF').value < todayIso();
+  const draw = () => {
+    const tot = sum(origen().map(o => o.valor)), reg = registro(), cap = $('#cdC');
+    $('#cdCap').innerHTML = reg ? `<label>Capital<input id="cdC" class="money-in" inputmode="numeric" placeholder="0" value="${cap ? esc(cap.value) : pre.capital ? num(pre.capital) : tot ? num(tot) : ''}"></label>` : `<div class="olab">Capital: <b>${money(tot)}</b></div>`;
+    $('#cdH').innerHTML = reg ? '<b>Ya venció:</b> se guardará como <b>registro</b>. No mueve plata de los bolsillos; de dónde salió es solo una referencia y es opcional.'
+      : 'La plata sale de esos bolsillos. Al vencer, se renueva por el mismo plazo o se retira: el capital vuelve a cada bolsillo y el rendimiento va al bolsillo <b>Rendimientos</b>.';
+  };
+  $('#dlgP').oninput = e => { if (e.target.dataset.ob && !registro()) draw(); };
+  $('#cdF').onchange = draw; draw();
+  const res = await r0; $('#dlgP').oninput = null;
+  if (res !== 'ok') return;
+  const inicio = $('#cdI').value, fin = $('#cdF').value, reg = registro(), o = origen(), rendimiento = parseMoney($('#cdR').value) || 0;
+  const capital = reg ? (parseMoney($('#cdC')?.value) || sum(o.map(x => x.valor))) : sum(o.map(x => x.valor));
+  const vals = { inicio, fin, rendimiento, capital, origen: Object.fromEntries(o.map(x => [x.bolsillo, x.valor])) };
+  const falta = !inicio || !fin ? 'Faltan las fechas' : fin <= inicio ? 'El vencimiento debe ser después de la apertura' : !capital ? (reg ? 'Falta el capital' : 'Escribe cuánto sale de cada bolsillo') : '';
+  if (falta) { toast(falta); return cdatForm(vals); }
+  if (!reg) { const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { toast(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return cdatForm(vals); } }
+  stage({ t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio, fin, capital, rendimiento, origen: o, estado: reg ? 'registro' : 'abierto' } });
+  toast(`CDAT de ${money(capital)}${reg ? ' guardado como registro' : ' abierto'} · recuerda Guardar cambios`);
+}
+async function cdatRenovar(id, pre = {}) {
+  const c = S.data.cdat.find(x => x.id === id); if (!c) return;
+  const rb = esc(rendBolsillo()?.nombre || 'Rendimientos'), conocido = pre.rendA == null && +c.rendimiento > 0;   // el rendimiento se anotó al abrirlo
+  const r0 = ask('Renovar CDAT', `<div class="pform">
+    <p class="hint">El capital de <b>${money(+c.capital)}</b> (${esc(cdatOrigen(c)) || 'sin origen'}) sigue invertido por el mismo plazo, desde el ${fIso(c.fin)}.</p>
+    ${conocido ? `<p class="okmsg">✓ El bolsillo <b>${rb}</b> recibe los <b>${money(+c.rendimiento)}</b> que rindió el CDAT que venció.</p>`
+      : `<label>Rendimiento que pagó el CDAT que venció<input id="rnA" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendA != null ? num(pre.rendA) || '0' : ''}"></label><p class="hint">Se suma ahora al bolsillo <b>${rb}</b>.</p>`}
+    <div class="two"><label>Nueva apertura<input type="date" value="${esc(c.fin)}" disabled></label><label>Nuevo vencimiento<input type="date" id="rnF" value="${esc(pre.fin || mismoPlazo(c.inicio, c.fin))}"></label></div>
+    <label>Rendimiento del nuevo CDAT<input id="rnN" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendN != null ? num(pre.rendN) || '0' : ''}"></label>
+    <p class="hint">Este se suma a <b>${rb}</b> solo cuando el nuevo CDAT venza.</p></div>`, 'Renovar');
+  if ((await r0) !== 'ok') return;
+  const rendA = conocido ? +c.rendimiento : parseMoney($('#rnA').value), rendN = parseMoney($('#rnN').value), fin = $('#rnF').value, vals = { rendA: conocido ? undefined : rendA, rendN, fin };
+  const falta = rendA == null ? 'Falta el rendimiento del CDAT que venció' : rendN == null ? 'Falta el rendimiento del nuevo CDAT' : !fin || fin <= c.fin ? 'El nuevo vencimiento debe ser después de la apertura' : '';
+  if (falta) { toast(falta); return cdatRenovar(id, vals); }
+  stage({ t: 'batch', ops: [
+    { t: 'upsert', col: 'cdat', item: { ...Store.clone(c), rendimiento: rendA, estado: 'renovado' } },
+    { t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio: c.fin, fin, capital: +c.capital, rendimiento: rendN, origen: Store.clone(c.origen || []), estado: 'abierto', de: c.id } }] });
+  toast(`CDAT renovado hasta ${fIso(fin)} · ${money(rendA)} a ${rendBolsillo()?.nombre || 'Rendimientos'} · recuerda Guardar cambios`);
+}
+async function cdatRetirar(id, pre = {}) {
+  const c = S.data.cdat.find(x => x.id === id); if (!c) return;
+  const r = pre.rend ?? (+c.rendimiento || null);
+  const r0 = ask('Retirar CDAT', `<div class="pform">
+    <p class="hint">El capital vuelve a cada bolsillo: <b>${esc(cdatOrigen(c)) || 'sin origen'}</b>. El rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>.</p>
+    <label>Rendimiento que pagó<input id="rtR" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${r != null ? num(r) || '0' : ''}"></label></div>`, 'Retirar');
+  if ((await r0) !== 'ok') return;
+  const rend = parseMoney($('#rtR').value);
+  if (rend == null) { toast('Falta el rendimiento'); return cdatRetirar(id, {}); }
+  stage({ t: 'upsert', col: 'cdat', item: { ...Store.clone(c), rendimiento: rend, estado: 'retirado' } });
+  toast(`CDAT retirado: ${money(+c.capital)} vuelven a los bolsillos · recuerda Guardar cambios`);
+}
 function gMeta(g, v) {
   const mi = metaInfo(g, v); if (!mi) return '';
   return `<span class="gmeta" title="${mi.kind}: ${money(mi.meta)} al mes · ${pct(mi.r)}"><span class="mbar"><i class="${mi.st}" style="width:${Math.min(100, mi.r * 100)}%"></i></span><span class="st ${mi.st}">${mi.ic}</span>${esc(mi.txt)}</span>`;
@@ -2093,8 +2259,8 @@ async function addCategory(gid) {
 
 /* ===== Configurar ===== */
 const CFG = [
-  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['deudas', 'Deudas'], ['bolsillos', 'Bolsillos de ahorro'], ['pagosAhorro', 'Pagos con ahorros'],
-  ['cdat', 'CDAT'], ['consignaciones', 'Consignaciones'], ['vencimientos', 'Vencimientos del carro'], ['secciones', 'Secciones del panel'], ['archivo', 'Archivo y respaldos']
+  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['deudas', 'Deudas'], ['bolsillos', 'Bolsillos de ahorro'], ['depositos', 'Consignaciones'], ['pagosAhorro', 'Pagos con ahorros'],
+  ['cdat', 'CDAT'], ['consignaciones', 'Bitácora'], ['vencimientos', 'Vencimientos del carro'], ['secciones', 'Secciones del panel'], ['archivo', 'Archivo y respaldos']
 ];
 const SEC_LABEL = { metas: 'Metas y presupuestos', tendencia: 'Tendencia mensual', composicion: '¿En qué se va la plata?', pareja: 'Anderson vs Merlis', calor: 'Mapa de calor', servicios: 'Servicios públicos', deudas: 'Deudas', ahorros: 'Ahorros e inversión', carro: 'Carro: vencimientos', datos: 'Tabla de datos' };
 function field(col, it, f) {
@@ -2126,7 +2292,7 @@ const FIELDS = {
     { k: 'meta', label: 'Meta o presupuesto al mes', type: 'money', w: '190px', ph: 'Sin meta' },
     { k: 'deuda', label: 'Es de deudas', type: 'switch', w: '120px', title: 'Sus categorías aparecen en Deudas: total pagado en el tiempo, intereses, capital y abonos' }],
   personas: [{ k: 'nombre', label: 'Nombre' }, { k: 'ingreso', label: 'Ingreso mensual', type: 'money', w: '200px' }],
-  bolsillos: [{ k: 'nombre', label: 'Bolsillo' }, { k: 'saldo', label: 'Saldo de partida', type: 'money', w: '160px' },
+  bolsillos: [{ k: 'nombre', label: 'Bolsillo' },
     { k: 'categoria', label: 'Se alimenta de', type: 'select', w: '180px', opts: () => [['', 'Nada (saldo fijo)'], ...ahorroCats().map(c => [c.id, c.nombre])] },
     { k: 'desde', label: 'Aportes desde', type: 'month', w: '160px' },
     { k: 'carro', label: 'Ligado al carro', type: 'switch', w: '120px', title: 'Al pagar con este bolsillo, el motivo se elige de los vencimientos del carro y se actualiza la fecha' },
@@ -2137,12 +2303,32 @@ const FIELDS = {
     { k: 'tasaTipo', label: 'Tipo de tasa', type: 'select', opts: () => [['fija', 'Fija'], ['variable', 'Variable']] }],
   abonos: [{ k: 'cat', label: 'Deuda', type: 'select', w: '200px', opts: () => debtCats().map(c => [c.id, c.nombre]) }, { k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota', ph: 'Opcional' }],
   pagosAhorro: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '150px' }, { k: 'bolsillo', label: 'Bolsillo', type: 'select', w: '150px', opts: () => S.data.bolsillos.map(b => [b.id, b.nombre]) }, { k: 'motivo', label: 'Motivo' }, { k: 'deuda', label: 'Va a la deuda', type: 'select', w: '160px', opts: () => [['', '—'], ...debtCats().map(c => [c.id, c.nombre])] }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }],
+  depositos: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '150px' }, { k: 'bolsillo', label: 'Bolsillo', type: 'select', w: '160px', opts: () => S.data.bolsillos.map(b => [b.id, b.nombre]) }, { k: 'motivo', label: 'Motivo' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }],
   cdat: [{ k: 'inicio', label: 'Fecha inicial', type: 'date', w: '160px' }, { k: 'fin', label: 'Fecha final', type: 'date', w: '160px' }, { k: 'capital', label: 'Capital', type: 'money' }, { k: 'rendimiento', label: 'Rendimiento', type: 'money' }],
   consignaciones: [{ k: 'fecha', label: 'Fecha', type: 'date', w: '160px' }, { k: 'valor', label: 'Valor', type: 'money', w: '150px' }, { k: 'nota', label: 'Nota' }]
 };
+function cdatCfg() {
+  const d = S.data, hoy = todayIso(), chg = touched(), rs = [...d.cdat].sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''));
+  const dias = f => Math.round((new Date(f + 'T00:00') - new Date(hoy + 'T00:00')) / 86400000);
+  const est = c => c.estado === 'abierto' ? (cdatVencido(c) ? '<span class="pill warn">Vencido</span>' : `<span class="pill ok">Abierto</span><small>vence en ${dias(c.fin)} días${+c.rendimiento ? ' · el rendimiento llega ese día' : ''}</small>`)
+    : c.estado === 'renovado' ? '<span class="pill">Renovado</span>' : c.estado === 'retirado' ? '<span class="pill">Retirado</span>' : '<span class="pill alt">Registro</span>';
+  let h = `<h3>CDAT</h3><p class="sub">Al abrir un CDAT se dice de qué bolsillos sale la plata (ej. ${money(1000000)} de Casa y ${money(300000)} de Carro): ese valor se resta de cada bolsillo mientras está invertido. Al vencer aparecen dos botones: <b>Renovar</b> (mismo plazo desde el vencimiento; pide el rendimiento del nuevo) o <b>Retirar</b> (el capital vuelve a cada bolsillo). En los dos casos el rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>. Los CDAT que ya vencieron cuando se anotan, y los de antes de este cambio, son <b>registro</b>: se ven en el panel pero no mueven plata.</p>
+    <div style="margin:12px 0"><button class="btn primary" data-cdatnew>+ Nuevo CDAT</button></div>`;
+  if (!rs.length) return h + '<p class="sub">Aún no hay CDAT.</p>';
+  h += `<table class="et cdt"><thead><tr><th>Apertura</th><th>Vencimiento</th><th>Capital</th><th>Rendimiento</th><th>De dónde salió</th><th>Estado</th><th></th></tr></thead><tbody>`;
+  for (const c of rs) {
+    const reg = !c.estado || c.estado === 'registro', fx = (k, type, ph) => field('cdat', c, { k, type, ph });
+    h += `<tr class="${chg.items.has('cdat|' + c.id) ? 'changed' : ''}"><td data-l="Apertura">${fx('inicio', 'date')}</td><td data-l="Vencimiento">${fx('fin', 'date')}</td>
+      <td data-l="Capital">${reg ? fx('capital', 'money') : `<b class="num">${money(+c.capital)}</b>`}</td><td data-l="Rendimiento">${fx('rendimiento', 'money', c.estado === 'abierto' ? 'Falta' : '0')}</td>
+      <td data-l="De dónde salió" class="corig">${esc(cdatOrigen(c)) || '<span class="mut">—</span>'}${reg && c.origen?.length ? ' <small>(supuesto)</small>' : ''}</td>
+      <td data-l="Estado" class="cest">${est(c)}</td>
+      <td class="acts">${cdatVencido(c) ? `<button class="btn sm primary" data-renovar="${c.id}">Renovar</button><button class="btn sm" data-retirar="${c.id}">Retirar</button>` : ''}<button class="del" data-del="cdat|${c.id}" title="Eliminar">🗑</button></td></tr>`;
+  }
+  return h + '</tbody></table>';
+}
 function renderCfg() {
   const t = S.cfgTab, d = S.data;
-  const countOf = { categorias: d.categorias.length, grupos: d.grupos.length, personas: d.personas.length, deudas: debtCats().length, pagosAhorro: d.pagosAhorro.length, bolsillos: d.bolsillos.length, cdat: d.cdat.length, consignaciones: d.consignaciones.length, vencimientos: d.vencimientos.length };
+  const countOf = { categorias: d.categorias.length, grupos: d.grupos.length, personas: d.personas.length, deudas: debtCats().length, pagosAhorro: d.pagosAhorro.length, bolsillos: d.bolsillos.length, depositos: d.depositos.length, cdat: d.cdat.length, consignaciones: d.consignaciones.length, vencimientos: d.vencimientos.length };
   $('#cfgNav').innerHTML = CFG.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === t}">${l}${countOf[k] != null ? `<span>${countOf[k]}</span>` : ''}</button>`).join('');
   let h = '';
   if (t === 'categorias') {
@@ -2152,7 +2338,7 @@ function renderCfg() {
   }
   if (t === 'grupos') h = `<h3>Grupos (secciones de Registrar)</h3><p class="sub"><b>Cómo se registra</b> es la regla de todo el grupo: <b>Total con reparto</b> (servicios, deudas) o <b>Cada uno su valor</b> (ahorros, suscripciones). Cada categoría puede cambiarla en la pestaña Categorías. Apaga <b>Cuenta como gasto</b> en grupos como Ahorros: se muestran aparte y no inflan el gasto del mes. La <b>meta o presupuesto</b> es mensual para el hogar: en un grupo de gasto es el tope que no quieren pasar; en uno de ahorro, lo que quieren alcanzar. El orden define colores y listas; para eliminar un grupo primero mueve o elimina sus categorías.</p>` + table('grupos', sortedGroups(), FIELDS.grupos, { order: true });
   if (t === 'personas') h = `<h3>Personas</h3><p class="sub">Por ahora la app maneja a las dos personas del hogar. El ingreso alimenta el indicador «¿Cuánto queda?».</p>` + table('personas', d.personas, FIELDS.personas, { noAdd: true, noDel: true });
-  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo: <b>saldo de partida</b> + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola. <b>Paga la deuda</b>: al pagar con él, se propone la cuota de esa deuda (ej. el ahorro de la casa paga la cuota de la casa), y en Registrar aparece «Pagar con ahorro» junto a la deuda.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
+  if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo y no se edita a mano: <b>consignaciones</b> (la primera suele ser el «Saldo de partida») + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo − lo que esté en un CDAT. El bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b> recibe los rendimientos de los CDAT y no se puede eliminar. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola. <b>Paga la deuda</b>: al pagar con él, se propone la cuota de esa deuda (ej. el ahorro de la casa paga la cuota de la casa), y en Registrar aparece «Pagar con ahorro» junto a la deuda.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
     + `<div class="pk-now">${S.model.pockets.map(p => `<span><b>${esc(p.name)}</b> hoy: ${money(p.value)}</span>`).join('')}</div>`;
   if (t === 'pagosAhorro') h = `<h3>Pagos con ahorros</h3><p class="sub">Todo lo que se ha pagado con un bolsillo. Se agregan desde Registrar (o con el botón de abajo); aquí se pueden corregir o eliminar. Eliminar un pago no cambia los vencimientos del carro.</p>`
     + (d.pagosAhorro.length ? table('pagosAhorro', [...d.pagosAhorro].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.pagosAhorro, { noAdd: true }) : '<p class="sub">Aún no hay pagos.</p>')
@@ -2164,8 +2350,11 @@ function renderCfg() {
       + `<h3 style="margin-top:26px">Abonos extra a capital</h3><p class="sub">Pagos por fuera de la cuota mensual. Suman al total pagado y al capital de la deuda, pero no al gasto del mes.</p>`
       + (cs.length ? table('abonos', [...d.abonos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.abonos) : '');
   }
-  if (t === 'cdat') h = `<h3>CDAT</h3><p class="sub">Cada renovación con su capital y rendimiento.</p>` + table('cdat', [...d.cdat].sort((a, b) => (a.inicio || '').localeCompare(b.inicio || '')), FIELDS.cdat);
-  if (t === 'consignaciones') h = `<h3>Consignaciones</h3><p class="sub">Movimientos hacia la cuenta de ahorro, con su nota.</p>` + table('consignaciones', [...d.consignaciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.consignaciones);
+  if (t === 'depositos') h = `<h3>Consignaciones</h3><p class="sub">Plata que entra a un bolsillo por fuera del ahorro mensual: prima, bono, una venta… Cada una dice a qué bolsillo va y por qué. Se agregan con el botón (o desde Registrar); aquí se pueden corregir o eliminar.</p>`
+    + (d.depositos.length ? table('depositos', [...d.depositos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.depositos, { noAdd: true }) : '<p class="sub">Aún no hay consignaciones.</p>')
+    + `<div style="margin-top:12px"><button class="btn" data-consig>+ Consignar a un ahorro</button></div>`;
+  if (t === 'cdat') h = cdatCfg();
+  if (t === 'consignaciones') h = `<h3>Bitácora</h3><p class="sub">Notas sueltas con fecha y valor para llevar registro de lo que pasa con los ahorros. Son solo apuntes: <b>no cambian ningún saldo</b> (para meter plata a un bolsillo usen Consignaciones).</p>` + table('consignaciones', [...d.consignaciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.consignaciones);
   if (t === 'vencimientos') {
     h = `<h3>Vencimientos del carro</h3><p class="sub">Cada concepto puede tener varias fechas (una por año). Si en la nota escribes «Pagado…», el panel lo toma como pagado.</p><table class="et"><thead><tr><th>Concepto</th><th>Fechas</th><th></th></tr></thead><tbody>`;
     for (const v of d.vencimientos) h += `<tr><td style="width:220px"><input type="text" data-k="vencimientos|${v.id}|tipo" value="${esc(v.tipo)}"></td><td><div class="fechas">${(v.fechas || []).map((f, n) => `<span class="f"><input type="date" data-k="venc|${v.id}|${n}|fecha" value="${esc(f.fecha)}"><input type="text" class="nota" data-k="venc|${v.id}|${n}|nota" value="${esc(f.nota || '')}" placeholder="Nota"><button class="x" data-delf="${v.id}|${n}" title="Quitar fecha">×</button></span>`).join('')}<button class="link" data-addf="${v.id}">+ fecha</button></div></td><td class="acts"><button class="del" data-del="vencimientos|${v.id}" title="Eliminar">🗑</button></td></tr>`;
@@ -2242,6 +2431,10 @@ async function cfgAction(b) {
   if (b.dataset.tab) { S.cfgTab = b.dataset.tab; return renderCfg(); }
   if (b.dataset.addcat) return addCategory(b.dataset.addcat);
   if (b.hasAttribute('data-pago')) return pagoForm();
+  if (b.hasAttribute('data-consig')) return consigForm();
+  if (b.hasAttribute('data-cdatnew')) return cdatForm();
+  if (b.dataset.renovar) return cdatRenovar(b.dataset.renovar);
+  if (b.dataset.retirar) return cdatRetirar(b.dataset.retirar);
   if (b.dataset.addtasa) { const it = Store.clone(d.categorias.find(x => x.id === b.dataset.addtasa)), last = tasasDe(it).at(-1); (it.tasas ||= []).push({ desde: todayKey(), valor: last?.valor || 0, unidad: last?.unidad || 'EA' }); return stage({ t: 'upsert', col: 'categorias', item: it }); }
   if (b.dataset.deltasa) {
     const [id, n] = b.dataset.deltasa.split('|'), it = Store.clone(d.categorias.find(x => x.id === id)), t = it.tasas[+n];
@@ -2256,7 +2449,7 @@ async function cfgAction(b) {
   if (b.dataset.add) {
     const col = b.dataset.add, mk = {
       grupos: () => ({ id: Store.uid('grupo'), nombre: 'Nuevo grupo', registro: b.dataset.modo || 'reparto', orden: Math.max(0, ...d.grupos.map(g => g.orden || 0)) + 1 }),
-      bolsillos: () => ({ id: Store.uid('bolsillo'), nombre: 'Nuevo bolsillo', saldo: 0, desde: todayKey() }),
+      bolsillos: () => ({ id: Store.uid('bolsillo'), nombre: 'Nuevo bolsillo', desde: todayKey() }),
       abonos: () => ({ id: Store.uid('abono'), cat: debtCats()[0]?.id || '', fecha: todayIso(), valor: 0, nota: '' }),
       cdat: () => ({ id: Store.uid('cdat'), inicio: todayIso(), fin: '', capital: 0, rendimiento: 0 }),
       consignaciones: () => ({ id: Store.uid('cons'), fecha: todayIso(), valor: 0, nota: '' }),
@@ -2281,6 +2474,16 @@ async function cfgAction(b) {
   }
   if (b.dataset.del) {
     const [col, id] = b.dataset.del.split('|'), it = d[col].find(x => x.id === id); if (!it) return;
+    if (col === 'bolsillos' && it.rend) return ask('No se puede eliminar', `«${esc(it.nombre)}» recibe los rendimientos de los CDAT. Le puedes cambiar el nombre, pero no eliminarlo.`, 'Entendido', { cancel: 'Cerrar' });
+    if (col === 'cdat' && d.cdat.some(x => x.de === id)) return ask('No se puede eliminar todavía', 'Este CDAT se renovó en otro. Elimina primero la renovación.', 'Entendido', { cancel: 'Cerrar' });
+    if (col === 'cdat' && it.de && d.cdat.some(x => x.id === it.de)) {
+      if (await ask('Eliminar renovación', 'Se elimina esta renovación y el CDAT anterior vuelve a quedar <b>vencido</b>, para renovarlo o retirarlo otra vez.', 'Eliminar', { danger: true }) !== 'ok') return;
+      dropStaged(o => o.t === 'upsert' && o.col === 'cdat' && (o.item.id === id || o.item.id === it.de));
+      const pb = S.base.cdat.find(x => x.id === it.de);
+      if (S.base.cdat.some(x => x.id === id) && pb) commit({ t: 'batch', ops: [{ t: 'remove', col: 'cdat', id }, { t: 'upsert', col: 'cdat', item: { ...Store.clone(pb), estado: 'abierto' } }] });
+      else { recompute(); rebuild(); }
+      updSaveBar(); return toast('Renovación eliminada');
+    }
     if (col === 'grupos') { const n = d.categorias.filter(c => c.grupo === id).length; if (n) return ask('No se puede eliminar todavía', `«${esc(it.nombre)}» tiene ${n} categorías. Muévelas a otro grupo o elimínalas primero.`, 'Entendido', { cancel: 'Cerrar' }); }
     if (col === 'categorias') {
       const meses = Object.values(d.registros).filter(r => r[id]).length;
@@ -2351,6 +2554,12 @@ $('#regBody').addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]'), cl = e.target.closest('[data-clear]'), ad = e.target.closest('[data-addcat]');
   if (ad) return addCategory(ad.dataset.addcat);
   if (e.target.closest('[data-pago]')) return pagoForm();
+  if (e.target.closest('[data-consig]')) return consigForm();
+  const dd = e.target.closest('[data-deldep]');
+  if (dd) {
+    const x = S.data.depositos.find(p => p.id === dd.dataset.deldep); if (!x) return;
+    return ask('Eliminar consignación', `¿Eliminar la consignación de <b>${esc(x.motivo)}</b> por ${money(+x.valor || 0)}? Sale del saldo del bolsillo.`, 'Eliminar', { danger: true }).then(r => { if (r === 'ok') removeNow('depositos', x.id); });
+  }
   const pd = e.target.closest('[data-pagodeuda]');
   if (pd) {
     const c = S.data.categorias.find(x => x.id === pd.dataset.pagodeuda), key = S.model.months[S.mi].key, r = S.data.registros[key]?.[c.id] || {};
