@@ -282,7 +282,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 36px; display: flex; 
 .views svg { width: 16px; height: 16px; flex: none; }
 .views button[hidden] { display: none; }
 #appName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1060px) and (min-width: 701px) { .brand p, .actions .save > span, #appName { display: none; } .views button { padding: 7px 9px; font-size: 13.5px; } }
+@media (max-width: 1060px) and (min-width: 701px) { .actions .save > span { display: none; } .views button { padding: 7px 9px; font-size: 13.5px; } }
 .subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; }
 .subnav.first { margin-top: 24px; }
 details.how { margin: 2px 0 4px; } details.how summary { cursor: pointer; color: var(--g1); font-size: 13px; font-weight: 550; width: max-content; }
@@ -650,12 +650,27 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 /* Aviso del mes */
 .controls .mbar-w { padding-top: 10px; padding-bottom: 10px; }
 .mbar-w[hidden] { display: none !important; }
+.controls .mbar-w:not([hidden]) ~ .mbar-w:not([hidden]) { padding-top: 0; }
+.malert.crit { background: color-mix(in srgb, var(--critical) 10%, var(--surface)); border-color: color-mix(in srgb, var(--critical) 36%, transparent); }
+.malert.crit .mi { background: var(--critical); }
+.malert { flex-wrap: wrap; }
+.malert .vd { color: var(--muted); }
+.malert .vmore { border: 0; background: transparent; color: var(--g1); font-weight: 600; cursor: pointer; padding: 0 4px; font-size: inherit; }
+.malert .vmore:hover { text-decoration: underline; }
+.vlist { list-style: none; margin: 2px 0 2px 34px; padding: 8px 0 0; width: 100%; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); display: grid; gap: 6px; }
+.vlist li { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.vlist li > span { flex: 1; } .vlist li b { color: var(--ink); font-weight: 600; }
+.vlist li i { width: 8px; height: 8px; border-radius: 50%; background: var(--g1); flex: none; }
+.vlist li.warn i { background: var(--warning); } .vlist li.crit i { background: var(--critical); }
+.vlist .mgo { padding: 3px 9px; font-size: 12.5px; }
+.views .vb { font-size: 10.5px; line-height: 1; min-width: 17px; padding: 3px 5px; border-radius: 999px; background: var(--warning); color: #1d1d1b; font-weight: 700; text-align: center; }
+.views .vb.crit { background: var(--critical); color: #fff; }
 .malert { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 8px 8px 12px; border-radius: 12px; font-size: 13.5px; border: 1px solid; }
 .malert.warn { background: color-mix(in srgb, var(--warning) 12%, var(--surface)); border-color: color-mix(in srgb, var(--warning) 38%, transparent); }
 .malert.info { background: color-mix(in srgb, var(--g1) 8%, var(--surface)); border-color: color-mix(in srgb, var(--g1) 26%, transparent); }
 .malert .mi { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; flex: none; }
 .malert.warn .mi { background: var(--warning); } .malert.info .mi { background: var(--g1); }
-.malert .mt { flex: 1; min-width: 0; color: var(--ink-2); } .malert .mt > b:first-child { text-transform: capitalize; } .malert .mt b { color: var(--ink); font-weight: 600; }
+.malert .mt { flex: 1; min-width: 0; color: var(--ink-2); } #mAlert .mt > b:first-child { text-transform: capitalize; } .malert .mt b { color: var(--ink); font-weight: 600; }
 .malert .mgo { border: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .malert .mgo:hover { background: var(--surface-2); }
 .malert .mx { border: 0; background: transparent; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 18px; flex: none; }
@@ -674,6 +689,9 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
   .controls .views button[aria-pressed="true"] { background: var(--surface-2); color: var(--g1); }
   .controls .views button svg { display: block !important; }
   .malert { flex-wrap: wrap; font-size: 13px; } .malert .mgo { margin-left: 34px; }
+  .vlist { margin-left: 0; } .vlist li { flex-wrap: wrap; } .vlist .mgo { margin-left: 18px; }
+  .views button { position: relative; }
+  .views .vb { position: absolute; top: 3px; left: calc(50% + 6px); padding: 2px 4px; min-width: 15px; font-size: 9.5px; }
 }
 </style>
 </head>
@@ -729,6 +747,7 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
       <button data-v="configurar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurar</span></button>
     </nav>
   </div>
+  <div class="wrap mbar-w" id="vAlertW" hidden><div class="malert" id="vAlert" role="status"></div></div>
   <div class="wrap mbar-w" id="mAlertW" hidden><div class="malert" id="mAlert" role="status"></div></div>
 </div>
 
@@ -1548,6 +1567,58 @@ function renderMonthAlert(i) {
     ${S.view === 'registrar' ? '' : '<button class="mgo" data-goreg>Completar en Registrar →</button>'}
     <button class="mx" data-alertoff="${esc(firma)}" title="Ocultar este aviso" aria-label="Ocultar este aviso">×</button>`;
 }
+/* Vencimientos próximos en todas las páginas (carro, CDAT y pagos de deudas).
+   Carro y CDAT: primer aviso 30 días antes (se puede ocultar); desde 5 días antes sale siempre; vencido en rojo.
+   Deudas: solo el día antes y el mismo día del pago, mientras no esté registrado el pago de ese mes. */
+const VENC_PRIMERO = 30, VENC_SIEMPRE = 5, DEUDA_ANTES = 1;
+function vencAlertas() {
+  const hoyI = todayIso(), hoy = new Date(hoyI + 'T00:00'), dias = f => Math.round((new Date(f + 'T00:00') - hoy) / 86400000);
+  const nivel = n => n < 0 ? 'crit' : n <= VENC_SIEMPRE ? 'warn' : 'info', out = [];
+  for (const v of S.data.vencimientos) {
+    const fs = (v.fechas || []).filter(f => f.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const fut = fs.find(f => f.fecha >= hoyI && !isPaid(f)), past = fs.filter(f => f.fecha < hoyI || isPaid(f)).at(-1);
+    const f = fut ? fut.fecha : past && !isPaid(past) ? past.fecha : null; if (!f) continue;
+    const n = dias(f); if (n > VENC_PRIMERO) continue;
+    out.push({ id: `v:${v.id}|${f}`, nombre: v.tipo, fecha: f, n, nivel: nivel(n), page: 'carro', donde: 'Carro' });
+  }
+  for (const c of S.data.cdat.filter(c => c.estado === 'abierto' && c.fin)) {
+    const n = dias(c.fin); if (n > VENC_PRIMERO) continue;
+    out.push({ id: `c:${c.id}|${c.fin}`, nombre: `CDAT de ${money(+c.capital)}`, fecha: c.fin, n, nivel: nivel(n), page: 'ahorros', sub: 'cdat', donde: 'CDAT' });
+  }
+  for (const c of debtCats().filter(c => !c.archivada && +c.pago)) {
+    const pg = proxDia(+c.pago, hoy), f = dIso(pg), n = dias(f); if (n > DEUDA_ANTES) continue;
+    const key = f.slice(0, 7), r = S.data.registros[key]?.[c.id] || {};
+    const pagado = Object.values(r).some(x => +x > 0) || S.data.pagosAhorro.some(x => x.deuda === c.id && (x.fecha || '').startsWith(key));
+    if (!pagado) out.push({ id: `d:${c.id}|${f}`, nombre: `Pago de ${c.nombre}`, deuda: true, fecha: f, n, nivel: 'warn', page: 'deudas', donde: 'Deudas' });
+  }
+  return out.sort((a, b) => a.n - b.n);
+}
+const vencOff = () => { try { return new Set(JSON.parse(LS.getItem('gp.vencOff') || '[]')); } catch { return new Set(); } };
+function vencTxt(a) {
+  const n = a.n, d = `${+a.fecha.slice(8)} ${MES3[+a.fecha.slice(5, 7) - 1]}`;
+  if (a.deuda) return `<b>${esc(a.nombre)}</b>: ${n === 0 ? 'hoy es el día de pago' : 'mañana es el día de pago'} <span class="vd">· ${d}</span>`;
+  return `<b>${esc(a.nombre)}</b> ${n < 0 ? `venció hace ${-n} ${n === -1 ? 'día' : 'días'}` : n === 0 ? 'vence hoy' : n === 1 ? 'vence mañana' : `vence en ${n} días`} <span class="vd">· ${d}</span>`;
+}
+function renderVencAlert() {
+  const off = vencOff(), todas = vencAlertas(), l = todas.filter(a => a.nivel !== 'info' || !off.has(a.id));
+  // Limpia lo ocultado que ya no aplica
+  const vivos = new Set(todas.map(a => a.id)), keep = [...off].filter(x => vivos.has(x));
+  if (keep.length !== off.size) LS.setItem('gp.vencOff', JSON.stringify(keep));
+  // Número en la barra de páginas: lo que ya está a 5 días o vencido
+  document.querySelectorAll('#views button').forEach(b => {
+    b.querySelector('.vb')?.remove();
+    const mine = todas.filter(a => a.page === b.dataset.v && a.nivel !== 'info'); if (!mine.length) return;
+    b.insertAdjacentHTML('beforeend', `<b class="vb ${mine.some(a => a.nivel === 'crit') ? 'crit' : ''}" title="${mine.length} por vencer o vencidos">${mine.length}</b>`);
+  });
+  $('#vAlertW').hidden = !l.length; if (!l.length) return;
+  const a = l[0], nv = l.some(x => x.nivel === 'crit') ? 'crit' : l.some(x => x.nivel === 'warn') ? 'warn' : 'info', soloInfo = nv === 'info';
+  const go = x => x.page === S.view && (!x.sub || curSub(x.page) === x.sub) ? '' : `<button class="mgo" data-vgo="${x.page}" data-vsub="${x.sub || ''}">Ver en ${esc(x.donde)} →</button>`;
+  $('#vAlert').className = 'malert ' + nv + (S.vencOpen && l.length > 1 ? ' open' : '');
+  $('#vAlert').innerHTML = `<span class="mi" aria-hidden="true">${{ crit: '✕', warn: '!', info: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' }[nv]}</span>
+    <span class="mt">${vencTxt(a)}${l.length > 1 ? ` <button class="vmore" data-vmore aria-expanded="${!!S.vencOpen}">y ${l.length - 1} más ${S.vencOpen ? '▴' : '▾'}</button>` : ''}</span>
+    ${go(a)}${soloInfo ? `<button class="mx" data-voff="${esc(l.map(x => x.id).join(' '))}" title="Ocultar hasta que falten ${VENC_SIEMPRE} días" aria-label="Ocultar aviso">×</button>` : ''}
+    ${S.vencOpen && l.length > 1 ? `<ul class="vlist">${l.slice(1).map(x => `<li class="${x.nivel}"><i></i><span>${vencTxt(x)}</span>${go(x)}</li>`).join('')}</ul>` : ''}`;
+}
 /* ===== Páginas =====
    Cada página tiene su dirección (#/ahorros/cdat), así funciona el botón «atrás» del celular y del navegador. */
 const PAGES = ['inicio', 'registrar', 'graficas', 'ahorros', 'deudas', 'carro', 'configurar'];
@@ -1602,7 +1673,7 @@ function render() {
   $('#perName').textContent = p === 'hogar' ? 'Hogar' : pname(p);
   $('#perDot').className = 'dot' + (p === 'hogar' ? ' both' : ''); $('#perDot').style.background = p === 'anderson' ? 'var(--pA)' : p === 'merlis' ? 'var(--pM)' : '';
   document.querySelectorAll('#segRange button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === S.range));
-  renderMonthAlert(i);
+  renderMonthAlert(i); renderVencAlert();
   document.querySelectorAll('#views button').forEach(b => b.hidden = !pageOn(b.dataset.v));
   if (S.view === 'inicio') {
     const inc = $('#income'); inc.readOnly = p === 'hogar'; inc.title = p === 'hogar' ? 'Es la suma de los dos. Cambia el ingreso eligiendo a cada persona.' : '';
@@ -2999,6 +3070,13 @@ $('#btnPer').onclick = e => { e.stopPropagation(); const open = $('#perPop').hid
 $('#perPop').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { closePer(); setPerson(b.dataset.p); } };
 document.addEventListener('click', e => { if (!$('#perPop').hidden && !e.target.closest('#pp')) closePer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#perPop').hidden) { closePer(); $('#btnPer').focus(); } });
+// Aviso de vencimientos
+$('#vAlert').onclick = e => {
+  const g = e.target.closest('[data-vgo]'); if (g) return go(g.dataset.vgo, g.dataset.vsub || undefined);
+  if (e.target.closest('[data-vmore]')) { S.vencOpen = !S.vencOpen; return renderVencAlert(); }
+  const x = e.target.closest('[data-voff]');
+  if (x) { const off = vencOff(); x.dataset.voff.split(' ').forEach(id => off.add(id)); LS.setItem('gp.vencOff', JSON.stringify([...off])); renderVencAlert(); toast(`Listo: vuelve a avisar cuando falten ${VENC_SIEMPRE} días`, 'info'); }
+};
 // Aviso del mes
 $('#mAlert').onclick = e => {
   if (e.target.closest('[data-goreg]')) return go('registrar');
