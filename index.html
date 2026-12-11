@@ -194,6 +194,7 @@ section { margin-top: 28px; }
 .pocket .val { font-size: 24px; font-weight: 650; letter-spacing: -.02em; margin: 2px 0; }
 .pocket .pk-cdat { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-2); padding: 7px 0 0; margin-top: 8px; border-top: 1px dashed var(--grid); }
 .pocket .pk-cdat b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pocket .pk-cdat small { color: var(--muted); font-size: 11.5px; }
 .ah-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ah-sum > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ah-sum > div + div { border-left: 1px solid var(--grid); padding-left: 16px; }
@@ -436,6 +437,9 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
 .pform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pform .hint { margin: 0; font-size: 12.5px; color: var(--muted); }
 .pform .olab { font-size: 12.5px; color: var(--muted); }
+.pform label.chk { flex-direction: row; align-items: flex-start; gap: 9px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.pform label.chk input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--ink); }
+.pform .olab small { color: var(--muted); }
 .pform .okmsg { margin: 0; font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--good) 12%, var(--surface-2)); border-radius: 10px; padding: 10px 12px; }
 .pform .olab b { color: var(--ink); }
 .pform .orig { display: flex; flex-direction: column; gap: 6px; margin-top: -4px; }
@@ -1082,15 +1086,16 @@ const Store = (() => {
     };
   }
 
-  /* CDAT: solo mueven plata los que tienen estado abierto, renovado o retirado; los viejos (sin estado) y los «registro» son historial.
-     abierto: el capital sale de los bolsillos de origen (una renovación no lo vuelve a sacar) · renovado: su rendimiento va a
-     Rendimientos y el capital sigue en el CDAT nuevo · retirado: el capital vuelve a cada bolsillo y el rendimiento va a Rendimientos */
+  /* CDAT: todos están ligados al bolsillo Rendimientos.
+     abierto: el capital sale de los bolsillos de origen · renovado o retirado: el capital vuelve a cada bolsillo y el rendimiento va a
+     Rendimientos. Al renovar, el CDAT nuevo vuelve a sacar lo mismo de cada bolsillo, y si se reinvierte, Rendimientos aporta lo ganado.
+     registro (y los viejos sin estado): no mueven capital, pero su rendimiento suma a Rendimientos desde que vencen. */
   const CDAT_MUEVE = new Set(['abierto', 'renovado', 'retirado']);
   function cdatMov(d) {
-    const rid = d.bolsillos.find(b => b.rend)?.id, out = {}, rend = {}, add = (o, id, v) => { if (id) o[id] = (o[id] || 0) + v; };
+    const rid = d.bolsillos.find(b => b.rend)?.id, out = {}, rend = {}, add = (o, id, v) => { if (id) o[id] = (o[id] || 0) + v; }, hoy = iso(new Date());
     for (const c of d.cdat) {
-      if (!CDAT_MUEVE.has(c.estado)) continue;
-      for (const o of c.origen || []) { if (!c.de) add(out, o.bolsillo, +o.valor || 0); if (c.estado === 'retirado') add(out, o.bolsillo, -(+o.valor || 0)); }
+      if (!CDAT_MUEVE.has(c.estado)) { if (c.fin && c.fin <= hoy) add(rend, rid, +c.rendimiento || 0); continue; }
+      for (const o of c.origen || []) { add(out, o.bolsillo, +o.valor || 0); if (c.estado !== 'abierto') add(out, o.bolsillo, -(+o.valor || 0)); }
       if (c.estado !== 'abierto') add(rend, rid, +c.rendimiento || 0);
     }
     return { out, rend };
@@ -1846,11 +1851,12 @@ function renderSavings() {
   const mk = k => { const [y, mo] = k.split('-').map(Number); return `${MES3[mo - 1]} ${y}`; };
   const how = x => [x.dep ? `+${money(x.dep)} consignado` : '', x.cat && x.aportes ? `+${money(x.aportes)} aportado desde ${mk(x.desde)}` : x.cat ? `Suma aportes desde ${mk(x.desde)}` : '', x.rend ? `+${money(x.rend)} de CDAT` : '', x.pagos ? `−${money(x.pagos)} pagado` : ''].filter(Boolean).join(' · ');
   // CDAT abiertos: capital invertido y rendimiento que llega a Rendimientos cuando vencen
-  const enC = sum(m.pockets.map(x => x.cdat)), abiertos = S.data.cdat.filter(c => c.estado === 'abierto'), porLlegar = sum(abiertos.map(c => +c.rendimiento || 0));
+  const vence = id => S.data.cdat.filter(c => c.estado === 'abierto' && (c.origen || []).some(o => o.bolsillo === id && +o.valor > 0)).map(c => c.fin).sort()[0];
+  const enC = sum(m.pockets.map(x => x.cdat)), abiertos = S.data.cdat.filter(c => c.estado === 'abierto'), porLlegar = sum(S.data.cdat.filter(c => c.estado === 'abierto' || ((!c.estado || c.estado === 'registro') && (c.fin || '') > todayIso())).map(c => +c.rendimiento || 0));
   $('#ahSum').innerHTML = `<div><div class="lab">Disponible en bolsillos <small>(sin CDAT)</small></div><div class="v">${money(tot)}</div><small>${m.pockets.length} ${m.pockets.length === 1 ? 'bolsillo' : 'bolsillos'}</small></div>
     <div><div class="lab"><span class="sw" style="background:var(--cap)"></span> En CDAT</div><div class="v">${money(enC)}</div><small>${abiertos.length ? `${abiertos.length} ${abiertos.length === 1 ? 'abierto' : 'abiertos'}${porLlegar ? ` · +${money(porLlegar)} de rendimiento al vencer` : ''}` : 'Nada invertido ahora'}</small></div>
     <div><div class="lab">Total ahorrado <small>(con CDAT)</small></div><div class="v tot">${money(tot + enC)}</div><small>${tot + enC ? pct(enC / (tot + enC)) + ' está en CDAT' : ''}</small></div>`;
-  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} de lo disponible${how(x) ? '<br>' + how(x) : ''}${x.rendB && porLlegar ? `<br>+${money(porLlegar)} llegan cuando venzan los CDAT abiertos` : ''}</div>${x.cdat ? `<div class="pk-cdat"><span>En CDAT <b>${money(x.cdat)}</b></span><span>Con CDAT <b>${money(x.value + x.cdat)}</b></span></div>` : ''}<div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
+  $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} de lo disponible${how(x) ? '<br>' + how(x) : ''}${x.rendB && porLlegar ? `<br>Esperando <b>+${money(porLlegar)}</b> de rendimiento cuando venzan los CDAT` : ''}</div>${x.cdat ? `<div class="pk-cdat"><span>En CDAT <b>${money(x.cdat)}</b>${vence(x.id) ? ` <small>hasta ${fIso(vence(x.id))}</small>` : ''}</span><span>Con CDAT <b>${money(x.value + x.cdat)}</b></span></div>` : ''}<div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
   const pg = [...(S.data.pagosAhorro || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
   $('#ahPagosC').hidden = !pg.length;
   $('#ahPagosSub').textContent = `${pg.length} ${pg.length === 1 ? 'pago' : 'pagos'} · ${money(sum(pg.map(x => +x.valor || 0)))} en total · no cuentan como gasto del mes`;
@@ -2182,7 +2188,7 @@ async function cdatForm(pre = {}) {
   const ini = pre.inicio || todayIso();
   const r0 = ask('Nuevo CDAT', `<div class="pform">
     <div class="two"><label>Apertura<input type="date" id="cdI" value="${esc(ini)}"></label><label>Vencimiento<input type="date" id="cdF" value="${esc(pre.fin || masMeses(ini, 6))}"></label></div>
-    <div class="olab">¿De qué bolsillos sale la plata?</div>
+    <div class="olab">¿De qué bolsillos es la plata?</div>
     <div class="orig">${bs.map(b => `<label class="orow"><span>${esc(b.nombre)}<small>hoy ${money(saldo(b.id))}</small></span><input class="money-in" data-ob="${b.id}" inputmode="numeric" placeholder="0" value="${o0[b.id] ? num(o0[b.id]) : ''}"></label>`).join('')}</div>
     <div id="cdCap"></div>
     <label>Rendimiento que paga<input id="cdR" class="money-in" inputmode="numeric" placeholder="Opcional: se puede poner después" value="${pre.rendimiento ? num(pre.rendimiento) : ''}"></label>
@@ -2192,7 +2198,7 @@ async function cdatForm(pre = {}) {
   const draw = () => {
     const tot = sum(origen().map(o => o.valor)), reg = registro(), cap = $('#cdC');
     $('#cdCap').innerHTML = reg ? `<label>Capital<input id="cdC" class="money-in" inputmode="numeric" placeholder="0" value="${cap ? esc(cap.value) : pre.capital ? num(pre.capital) : tot ? num(tot) : ''}"></label>` : `<div class="olab">Capital: <b>${money(tot)}</b></div>`;
-    $('#cdH').innerHTML = reg ? '<b>Ya venció:</b> se guardará como <b>registro</b>. No mueve plata de los bolsillos; de dónde salió es solo una referencia y es opcional.'
+    $('#cdH').innerHTML = reg ? '<b>Ya venció:</b> se guardará como <b>registro</b>. No saca plata de los bolsillos (de dónde salió es solo una referencia y es opcional), pero su rendimiento sí se suma al bolsillo <b>Rendimientos</b>.'
       : 'La plata sale de esos bolsillos. Al vencer, se renueva por el mismo plazo o se retira: el capital vuelve a cada bolsillo y el rendimiento va al bolsillo <b>Rendimientos</b>.';
   };
   $('#dlgP').oninput = e => { if (e.target.dataset.ob && !registro()) draw(); };
@@ -2202,30 +2208,41 @@ async function cdatForm(pre = {}) {
   const inicio = $('#cdI').value, fin = $('#cdF').value, reg = registro(), o = origen(), rendimiento = parseMoney($('#cdR').value) || 0;
   const capital = reg ? (parseMoney($('#cdC')?.value) || sum(o.map(x => x.valor))) : sum(o.map(x => x.valor));
   const vals = { inicio, fin, rendimiento, capital, origen: Object.fromEntries(o.map(x => [x.bolsillo, x.valor])) };
-  const falta = !inicio || !fin ? 'Faltan las fechas' : fin <= inicio ? 'El vencimiento debe ser después de la apertura' : !capital ? (reg ? 'Falta el capital' : 'Escribe cuánto sale de cada bolsillo') : '';
+  const falta = !inicio || !fin ? 'Faltan las fechas' : fin <= inicio ? 'El vencimiento debe ser después de la apertura' : !capital ? (reg ? 'Falta el capital' : 'Escribe cuánto es de cada bolsillo') : '';
   if (falta) { toast(falta); return cdatForm(vals); }
   if (!reg) { const sin = o.find(x => x.valor > saldo(x.bolsillo)); if (sin) { toast(`${bs.find(b => b.id === sin.bolsillo).nombre} solo tiene ${money(saldo(sin.bolsillo))}`); return cdatForm(vals); } }
   stage({ t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio, fin, capital, rendimiento, origen: o, estado: reg ? 'registro' : 'abierto' } });
   toast(`CDAT de ${money(capital)}${reg ? ' guardado como registro' : ' abierto'} · recuerda Guardar cambios`);
 }
+/* Renovar: cada bolsillo sigue con lo mismo y, si se reinvierte, Rendimientos aporta lo que acaba de ganar (interés compuesto).
+   El rendimiento del nuevo CDAT solo llega a Rendimientos cuando ese venza. */
 async function cdatRenovar(id, pre = {}) {
   const c = S.data.cdat.find(x => x.id === id); if (!c) return;
-  const rb = esc(rendBolsillo()?.nombre || 'Rendimientos'), conocido = pre.rendA == null && +c.rendimiento > 0;   // el rendimiento se anotó al abrirlo
+  const rB = rendBolsillo(), rb = esc(rB?.nombre || 'Rendimientos'), conocido = pre.rendA == null && +c.rendimiento > 0;   // el rendimiento se anotó al abrirlo
   const r0 = ask('Renovar CDAT', `<div class="pform">
-    <p class="hint">El capital de <b>${money(+c.capital)}</b> (${esc(cdatOrigen(c)) || 'sin origen'}) sigue invertido por el mismo plazo, desde el ${fIso(c.fin)}.</p>
-    ${conocido ? `<p class="okmsg">✓ El bolsillo <b>${rb}</b> recibe los <b>${money(+c.rendimiento)}</b> que rindió el CDAT que venció.</p>`
-      : `<label>Rendimiento que pagó el CDAT que venció<input id="rnA" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendA != null ? num(pre.rendA) || '0' : ''}"></label><p class="hint">Se suma ahora al bolsillo <b>${rb}</b>.</p>`}
+    <p class="hint">Cada bolsillo sigue invertido con lo mismo: <b>${esc(cdatOrigen(c)) || 'sin origen'}</b>, por el mismo plazo desde el ${fIso(c.fin)}.</p>
+    ${conocido ? `<p class="okmsg">✓ El CDAT que venció rindió <b>${money(+c.rendimiento)}</b>: pasan al bolsillo <b>${rb}</b>.</p>`
+      : `<label>Rendimiento que pagó el CDAT que venció<input id="rnA" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendA != null ? num(pre.rendA) || '0' : ''}"></label>`}
+    <label class="chk"><input type="checkbox" id="rnR" ${pre.reinv === false ? '' : 'checked'}><span>Reinvertir lo que rindió: <b>${rb}</b> lo aporta al nuevo CDAT</span></label>
+    <div class="olab" id="rnCap"></div>
     <div class="two"><label>Nueva apertura<input type="date" value="${esc(c.fin)}" disabled></label><label>Nuevo vencimiento<input type="date" id="rnF" value="${esc(pre.fin || mismoPlazo(c.inicio, c.fin))}"></label></div>
-    <label>Rendimiento del nuevo CDAT<input id="rnN" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendN != null ? num(pre.rendN) || '0' : ''}"></label>
+    <label>Rendimiento que va a generar el nuevo CDAT<input id="rnN" class="money-in" inputmode="numeric" placeholder="Obligatorio" value="${pre.rendN != null ? num(pre.rendN) || '0' : ''}"></label>
     <p class="hint">Este se suma a <b>${rb}</b> solo cuando el nuevo CDAT venza.</p></div>`, 'Renovar');
-  if ((await r0) !== 'ok') return;
-  const rendA = conocido ? +c.rendimiento : parseMoney($('#rnA').value), rendN = parseMoney($('#rnN').value), fin = $('#rnF').value, vals = { rendA: conocido ? undefined : rendA, rendN, fin };
+  const rA = () => conocido ? +c.rendimiento : parseMoney($('#rnA').value), reinv = () => $('#rnR').checked;
+  const drawCap = () => { const a = reinv() ? rA() || 0 : 0; $('#rnCap').innerHTML = `Capital del nuevo CDAT: <b>${money(+c.capital + a)}</b>${a ? ` <small>(${money(+c.capital)} + ${money(a)} de ${rb})</small>` : ''}`; };
+  $('#dlgP').oninput = e => { if (e.target.id === 'rnA') drawCap(); };
+  $('#rnR').onchange = drawCap; drawCap();
+  const res = await r0; $('#dlgP').oninput = null;
+  if (res !== 'ok') return;
+  const rendA = rA(), rendN = parseMoney($('#rnN').value), fin = $('#rnF').value, re = reinv(), vals = { rendA: conocido ? undefined : rendA, rendN, fin, reinv: re };
   const falta = rendA == null ? 'Falta el rendimiento del CDAT que venció' : rendN == null ? 'Falta el rendimiento del nuevo CDAT' : !fin || fin <= c.fin ? 'El nuevo vencimiento debe ser después de la apertura' : '';
   if (falta) { toast(falta); return cdatRenovar(id, vals); }
+  const origen = Store.clone(c.origen || []);
+  if (re && rendA > 0 && rB) { const x = origen.find(o => o.bolsillo === rB.id); if (x) x.valor = (+x.valor || 0) + rendA; else origen.push({ bolsillo: rB.id, valor: rendA }); }
   stage({ t: 'batch', ops: [
     { t: 'upsert', col: 'cdat', item: { ...Store.clone(c), rendimiento: rendA, estado: 'renovado' } },
-    { t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio: c.fin, fin, capital: +c.capital, rendimiento: rendN, origen: Store.clone(c.origen || []), estado: 'abierto', de: c.id } }] });
-  toast(`CDAT renovado hasta ${fIso(fin)} · ${money(rendA)} a ${rendBolsillo()?.nombre || 'Rendimientos'} · recuerda Guardar cambios`);
+    { t: 'upsert', col: 'cdat', item: { id: Store.uid('cdat'), inicio: c.fin, fin, capital: sum(origen.map(o => +o.valor || 0)), rendimiento: rendN, origen, estado: 'abierto', de: c.id } }] });
+  toast(`CDAT renovado hasta ${fIso(fin)}${re && rendA ? ` con ${money(rendA)} reinvertidos` : ` · ${money(rendA)} a ${rB?.nombre || 'Rendimientos'}`} · recuerda Guardar cambios`);
 }
 async function cdatRetirar(id, pre = {}) {
   const c = S.data.cdat.find(x => x.id === id); if (!c) return;
@@ -2311,8 +2328,8 @@ function cdatCfg() {
   const d = S.data, hoy = todayIso(), chg = touched(), rs = [...d.cdat].sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''));
   const dias = f => Math.round((new Date(f + 'T00:00') - new Date(hoy + 'T00:00')) / 86400000);
   const est = c => c.estado === 'abierto' ? (cdatVencido(c) ? '<span class="pill warn">Vencido</span>' : `<span class="pill ok">Abierto</span><small>vence en ${dias(c.fin)} días${+c.rendimiento ? ' · el rendimiento llega ese día' : ''}</small>`)
-    : c.estado === 'renovado' ? '<span class="pill">Renovado</span>' : c.estado === 'retirado' ? '<span class="pill">Retirado</span>' : '<span class="pill alt">Registro</span>';
-  let h = `<h3>CDAT</h3><p class="sub">Al abrir un CDAT se dice de qué bolsillos sale la plata (ej. ${money(1000000)} de Casa y ${money(300000)} de Carro): ese valor se resta de cada bolsillo mientras está invertido. Al vencer aparecen dos botones: <b>Renovar</b> (mismo plazo desde el vencimiento; pide el rendimiento del nuevo) o <b>Retirar</b> (el capital vuelve a cada bolsillo). En los dos casos el rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>. Los CDAT que ya vencieron cuando se anotan, y los de antes de este cambio, son <b>registro</b>: se ven en el panel pero no mueven plata.</p>
+    : c.estado === 'renovado' ? '<span class="pill">Renovado</span>' : c.estado === 'retirado' ? '<span class="pill">Retirado</span>' : '<span class="pill alt">Registro</span>' + (c.fin && c.fin > hoy && +c.rendimiento ? '<small>el rendimiento llega al vencer</small>' : '');
+  let h = `<h3>CDAT</h3><p class="sub">Al abrir un CDAT se dice de qué bolsillos sale la plata (ej. ${money(1000000)} de Casa y ${money(300000)} de Carro): ese valor se resta de cada bolsillo mientras está invertido. Al vencer aparecen dos botones: <b>Renovar</b> (mismo plazo desde el vencimiento; pide el rendimiento del nuevo) o <b>Retirar</b> (el capital vuelve a cada bolsillo). En los dos casos el rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>. Al renovar, lo que rindió se puede <b>reinvertir</b>: Rendimientos lo aporta al nuevo CDAT. Los CDAT que ya vencieron cuando se anotan, y los de antes de este cambio, son <b>registro</b>: no sacan plata de los bolsillos, pero su rendimiento sí suma a <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b> desde que vencen.</p>
     <div style="margin:12px 0"><button class="btn primary" data-cdatnew>+ Nuevo CDAT</button></div>`;
   if (!rs.length) return h + '<p class="sub">Aún no hay CDAT.</p>';
   h += `<table class="et cdt"><thead><tr><th>Apertura</th><th>Vencimiento</th><th>Capital</th><th>Rendimiento</th><th>De dónde salió</th><th>Estado</th><th></th></tr></thead><tbody>`;
