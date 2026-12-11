@@ -256,7 +256,7 @@ table.data td.zero { color: var(--muted); }
 footer { color: var(--muted); font-size: 12px; margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
 
 @media print {
-  .controls, .actions, .nav, .drop, .toast, .tip, .no-print { display: none !important; }
+  .controls, .actions, .views, .subnav, .pacts, .drop, .toast, .tip, .no-print { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; break-inside: avoid; }
   section { break-inside: avoid-page; }
@@ -267,7 +267,23 @@ footer { color: var(--muted); font-size: 12px; margin-top: 36px; display: flex; 
 .views { display: inline-flex; background: var(--surface-2); border-radius: 12px; padding: 3px; gap: 2px; }
 .views button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; cursor: pointer; color: var(--ink-2); font-weight: 500; display: inline-flex; gap: 6px; align-items: center; }
 .views button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 650; }
-.views svg { width: 16px; height: 16px; }
+.views svg { width: 16px; height: 16px; flex: none; }
+.views button[hidden] { display: none; }
+#appName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1460px) and (min-width: 701px) { .views button svg { display: none; } }
+@media (max-width: 1060px) and (min-width: 701px) { .brand p, .actions .save > span, #appName { display: none; } .views button { padding: 7px 9px; font-size: 13.5px; } }
+.subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; }
+.subnav.first { margin-top: 24px; }
+details.how { margin: 2px 0 4px; } details.how summary { cursor: pointer; color: var(--g1); font-size: 13px; font-weight: 550; width: max-content; }
+details.how p { margin-top: 6px; }
+.subnav button { border: 1px solid var(--grid); background: var(--surface); color: var(--ink-2); padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.subnav button:hover { color: var(--ink); border-color: var(--border); }
+.subnav button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.subnav .bd { font-size: 11px; line-height: 1; background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 3px 7px; font-weight: 650; }
+.subnav button[aria-pressed="true"] .bd { background: color-mix(in srgb, var(--surface) 22%, transparent); color: inherit; }
+.subnav .bd.warn, .subnav button[aria-pressed="true"] .bd.warn { background: var(--warning); color: #fff; }
+.pane[hidden], section[hidden] { display: none; }
+#v-graficas > section:first-of-type { margin-top: 8px; }
 .icon-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
 .icon-btn:disabled { opacity: .35; cursor: default; }
 .save { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); padding: 0 6px; white-space: nowrap; }
@@ -496,8 +512,10 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
   .actions .save { padding: 0 4px; } .actions .save > span { display: none; }
   #btnPrint, #btnRedo, #meName { display: none; }
   .btn.me { padding: 8px 10px; }
-  .views { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--grid); }
-  .views button { flex-direction: column; justify-content: center; gap: 3px; font-size: 11.5px; padding: 7px 4px; }
+  .views { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--grid); }
+  .views button { flex-direction: column; justify-content: center; gap: 3px; font-size: 10.5px; letter-spacing: -.01em; padding: 7px 1px; min-width: 0; }
+  .views button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .subnav::-webkit-scrollbar { display: none; } .subnav button { flex: none; }
   .views button svg { width: 22px; height: 22px; }
   .views button[aria-pressed="true"] { box-shadow: none; background: var(--surface-2); color: var(--g1); }
   .savebar { left: 10px; right: 10px; transform: none; bottom: calc(80px + env(safe-area-inset-bottom)); padding: 8px 8px 8px 14px; gap: 8px; }
@@ -590,18 +608,22 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
         <p id="srcInfo">—</p>
       </div>
     </div>
-    <div class="views" id="views" role="tablist">
-      <button data-v="panel" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6"/></svg>Panel</button>
-      <button data-v="registrar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Registrar</button>
-      <button data-v="configurar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurar</button>
-    </div>
+    <nav class="views" id="views" aria-label="Páginas">
+      <button data-v="inicio" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Inicio</span></button>
+      <button data-v="registrar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Registrar</span></button>
+      <button data-v="graficas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg><span>Gráficas</span></button>
+      <button data-v="ahorros" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4.5h10V6"/></svg><span>Ahorros</span></button>
+      <button data-v="deudas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg><span>Deudas</span></button>
+      <button data-v="carro" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17v-4l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4z"/><path d="M3 13h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg><span>Carro</span></button>
+      <button data-v="configurar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurar</span></button>
+    </nav>
     <div class="actions">
       <span class="save" id="save"><i></i><span>—</span></span>
       <button class="btn icon-btn" id="btnUndo" title="Deshacer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="btn icon-btn" id="btnRedo" title="Rehacer (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="btn me" id="btnMe" title="Quién está usando este equipo"><span class="dot" id="meDot"></span><span id="meName">—</span></button>
       <button class="btn icon-btn" id="btnTheme" title="Cambiar tema (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
-      <button class="btn icon-btn" id="btnPrint" title="Guardar el panel como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button>
+      <button class="btn icon-btn" id="btnPrint" title="Imprimir o guardar esta página como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button>
     </div>
   </div>
 </header>
@@ -619,14 +641,11 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
       <button id="nextM" aria-label="Mes siguiente">›</button>
     </div>
     <span class="chip" id="monthStatus"></span>
-    <nav class="nav" id="nav">
-      <a href="#resumen">Resumen</a><a href="#metas">Metas</a><a href="#tendencia">Tendencia</a><a href="#composicion">Composición</a><a href="#pareja">Pareja</a><a href="#calor">Mapa de calor</a><a href="#servicios">Servicios</a><a href="#deudas">Deudas</a><a href="#ahorros">Ahorros</a><a href="#carro">Carro</a><a href="#datos">Tabla</a>
-    </nav>
   </div>
 </div>
 
-<!-- ===================== PANEL ===================== -->
-<main class="wrap view on" id="v-panel">
+<!-- ===================== INICIO ===================== -->
+<main class="wrap view on" id="v-inicio">
   <section id="resumen">
     <div class="grid g-hero">
       <div class="card hero">
@@ -654,17 +673,21 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
     <div class="grid g-3" id="metasGrid"></div>
   </section>
 
+  <footer><span>Atajos: <span class="kbd">←</span> <span class="kbd">→</span> mes · <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> persona · <span class="kbd">T</span> tema · <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> deshacer</span></footer>
+</main>
+
+<!-- ===================== GRÁFICAS ===================== -->
+<main class="wrap view" id="v-graficas">
+  <div class="subnav first" id="sub-graficas" role="tablist"></div>
   <section id="tendencia">
     <div class="sec-h"><h2>Tendencia mensual</h2><p>Gasto por grupo · clic en una columna para ir a ese mes</p>
       <div class="right"><div class="seg" id="segRange"><button data-r="12" aria-pressed="false">12 m</button><button data-r="24" aria-pressed="true">24 m</button><button data-r="0" aria-pressed="false">Todo</button></div></div></div>
     <div class="card"><div class="legend" id="trendLegend"></div><div class="chart" id="trend"></div></div>
   </section>
-
   <section id="composicion">
     <div class="sec-h"><h2>¿En qué se va la plata?</h2><p id="compSub"></p></div>
     <div class="card" id="comp"></div>
   </section>
-
   <section id="pareja">
     <div class="sec-h"><h2><span class="pn-anderson">Anderson</span> vs <span class="pn-merlis">Merlis</span></h2><p id="pairSub"></p></div>
     <div class="grid g-2">
@@ -682,50 +705,67 @@ dialog .btn.danger-b { background: var(--critical); color: #fff; border-color: t
       </div>
     </div>
   </section>
-
   <section id="calor">
     <div class="sec-h"><h2>Mapa de calor</h2><p>Cada fila con su propia escala: más oscuro = mes más caro para esa categoría</p></div>
     <div class="card"><div class="heat" id="heat"></div>
       <div class="ramp">Menor <i id="rampBar"></i> Mayor · <span class="sw" style="background:var(--heat-0);border:1px solid var(--grid)"></span> sin valor</div></div>
   </section>
-
   <section id="servicios">
     <div class="sec-h"><h2>Servicios públicos</h2><p>Historia completa · comparado con el mismo mes del año anterior</p></div>
     <div class="grid g-5" id="svc"></div>
   </section>
-
-  <section id="deudas">
-    <div class="sec-h"><h2>Deudas</h2><p id="debtSub"></p></div>
-    <div class="grid g-3" id="debts"></div>
-  </section>
-
-  <section id="ahorros">
-    <div class="sec-h"><h2>Ahorros e inversión</h2><p>Bolsillos · consignaciones · CDAT · bitácora</p></div>
-    <div class="card ah-sum" id="ahSum"></div>
-    <div class="grid g-3" id="pockets" style="margin-top:16px"></div>
-    <div class="card" id="prestC" style="margin-top:16px" hidden><h3>Préstamos</h3><p class="sub" id="prestSub"></p><div id="prestSum"></div><div class="grid g-3" id="prest"></div></div>
-    <div class="card" id="ahDepC" style="margin-top:16px" hidden><h3>Consignaciones</h3><p class="sub" id="ahDepSub"></p><div class="dep" id="ahDep"></div></div>
-    <div class="card" id="ahPagosC" style="margin-top:16px" hidden><h3>Pagos con ahorros</h3><p class="sub" id="ahPagosSub"></p><div class="dep" id="ahPagos"></div></div>
-    <div class="grid g-2" style="margin-top:16px">
-      <div class="card"><h3>CDAT</h3><p class="sub" id="cdatSub"></p>
-        <div class="legend"><span><span class="sw" style="background:var(--cap)"></span> Capital invertido</span><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span></div>
-        <div class="chart" id="cdat"></div><div class="cdat-hero" id="cdatHero"></div></div>
-      <div class="card"><h3>Bitácora</h3><p class="sub" id="depSub"></p><div class="dep" id="dep"></div></div>
-    </div>
-  </section>
-
-  <section id="carro">
-    <div class="sec-h"><h2>Carro: vencimientos</h2><p id="carSub"></p></div>
-    <div class="grid g-3" id="car"></div>
-  </section>
-
   <section id="datos">
     <div class="sec-h"><h2>Tabla</h2><p id="dataSub"></p>
       <div class="right"><input class="search" id="q" placeholder="Buscar categoría…"><button class="btn" id="btnCsv">Exportar CSV</button></div></div>
     <div class="tbl-wrap"><table class="data" id="tbl"></table></div>
   </section>
+</main>
 
-  <footer><span>Atajos: <span class="kbd">←</span> <span class="kbd">→</span> mes · <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> persona · <span class="kbd">T</span> tema · <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> deshacer</span></footer>
+<!-- ===================== AHORROS ===================== -->
+<main class="wrap view" id="v-ahorros">
+  <section id="ahorros">
+    <div class="sec-h"><h2>Ahorros e inversión</h2><p>Lo que tienen, dónde está y lo que entra y sale</p></div>
+    <div class="subnav" id="sub-ahorros" role="tablist"></div>
+    <div class="pane" data-sub="bolsillos">
+      <div class="card ah-sum" id="ahSum"></div>
+      <div class="pacts" style="margin-top:16px"><button class="btn primary" data-consig>+ Consignar a un ahorro</button><button class="btn" data-pago>+ Pagar algo con un ahorro</button></div>
+      <div class="grid g-3" id="pockets" style="margin-top:16px"></div>
+    </div>
+    <div class="pane" data-sub="movimientos">
+      <div class="card" style="margin-top:16px"><h3>Consignaciones</h3><p class="sub" id="ahDepSub"></p><div id="ahDep"></div><div class="pacts"><button class="btn primary" data-consig>+ Consignar a un ahorro</button></div></div>
+      <div class="card" style="margin-top:16px"><h3>Pagos con ahorros</h3><p class="sub" id="ahPagosSub"></p><div id="ahPagos"></div><div class="pacts"><button class="btn primary" data-pago>+ Pagar algo con un ahorro</button></div></div>
+    </div>
+    <div class="pane" data-sub="cdat">
+      <div class="card" style="margin-top:16px" id="cdatBody"></div>
+      <div class="card" style="margin-top:16px"><h3>Historia de los CDAT</h3><p class="sub" id="cdatSub"></p>
+        <div class="legend"><span><span class="sw" style="background:var(--cap)"></span> Capital invertido</span><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span></div>
+        <div class="chart" id="cdat"></div><div class="cdat-hero" id="cdatHero"></div></div>
+    </div>
+    <div class="pane" data-sub="prestamos">
+      <div class="card" style="margin-top:16px"><div id="prestHead"></div><p class="sub" id="prestSub"></p><div id="prestSum"></div><div class="grid g-3" id="prest"></div></div>
+    </div>
+    <div class="pane" data-sub="bitacora">
+      <div class="card" style="margin-top:16px" id="bitBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== DEUDAS ===================== -->
+<main class="wrap view" id="v-deudas">
+  <section id="deudas">
+    <div class="sec-h"><h2>Deudas</h2><p id="debtSub"></p></div>
+    <div class="grid g-3" id="debts"></div>
+    <div class="card" id="abonosBody" style="margin-top:16px"></div>
+  </section>
+</main>
+
+<!-- ===================== CARRO ===================== -->
+<main class="wrap view" id="v-carro">
+  <section id="carro">
+    <div class="sec-h"><h2>Carro: vencimientos</h2><p id="carSub"></p></div>
+    <div class="grid g-3" id="car"></div>
+    <div class="card" id="vencBody" style="margin-top:16px"></div>
+  </section>
 </main>
 
 <!-- ===================== REGISTRAR ===================== -->
@@ -1294,7 +1334,7 @@ const Folder = {
 /* ===== Estado ===== */
 const S = {
   data: null, model: null, person: LS.getItem('gp.person') || 'hogar', mi: 0, monthKey: null, range: +(LS.getItem('gp.range') ?? 24),
-  hidden: new Set(), seenNG: new Set(), noGasto: new Set(), q: '', view: LS.getItem('gp.view') || 'panel', cfgTab: 'categorias', showArch: false, extraKey: null,
+  hidden: new Set(), seenNG: new Set(), noGasto: new Set(), q: '', view: LS.getItem('gp.view') || 'inicio', sub: (() => { try { return JSON.parse(LS.getItem('gp.sub')) || {}; } catch { return {}; } })(), cfgTab: 'categorias', showArch: false, extraKey: null,
   mode: null, base: null, staged: [], pending: [], undo: [], redo: [], stamp: null, baseRev: 0, saving: false, lastSaved: null, error: null
 };
 const memo = {};
@@ -1367,13 +1407,43 @@ function fillMonths() {
 }
 function setMonth(i) { const n = S.model.months.length; S.mi = Math.max(0, Math.min(n - 1, i)); S.monthKey = S.model.months[S.mi].key; LS.setItem('gp.month', S.monthKey); render(); }
 function setPerson(p) { S.person = p; LS.setItem('gp.person', p); render(); }
+/* ===== Páginas =====
+   Cada página tiene su dirección (#/ahorros/cdat), así funciona el botón «atrás» del celular y del navegador. */
+const PAGES = ['inicio', 'registrar', 'graficas', 'ahorros', 'deudas', 'carro', 'configurar'];
+const SUBS = {
+  graficas: [['tendencia', 'Tendencia'], ['composicion', '¿En qué se va?'], ['pareja', 'Pareja'], ['calor', 'Mapa de calor'], ['servicios', 'Servicios'], ['datos', 'Tabla']],
+  ahorros: [['bolsillos', 'Bolsillos'], ['movimientos', 'Movimientos'], ['cdat', 'CDAT'], ['prestamos', 'Préstamos'], ['bitacora', 'Bitácora']]
+};
+const secOn = id => S.data?.meta?.secciones?.[id] !== false;
+const subsOf = p => (SUBS[p] || []).filter(x => p !== 'graficas' || secOn(x[0]));
+const pageOn = p => p === 'graficas' ? subsOf(p).length > 0 : ['ahorros', 'deudas', 'carro'].includes(p) ? secOn(p) : true;
+const curSub = p => { const l = subsOf(p); return l.some(x => x[0] === S.sub[p]) ? S.sub[p] : l[0]?.[0]; };
+function go(v, sub) { const h = '#/' + v + (sub ? '/' + sub : ''); if (location.hash !== h) location.hash = h; else fromHash(); }
+function fromHash() {
+  const [v, sub] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
+  if (!PAGES.includes(v)) return false;
+  if (sub) { if (v === 'configurar') { if (CFG.some(c => c[0] === sub)) S.cfgTab = sub; } else { S.sub[v] = sub; LS.setItem('gp.sub', JSON.stringify(S.sub)); } }
+  setView(v); return true;
+}
+addEventListener('hashchange', fromHash);
 function setView(v) {
+  if (!PAGES.includes(v) || (S.data && !pageOn(v))) v = 'inicio';
   S.view = v; LS.setItem('gp.view', v);
+  const sub = v === 'configurar' ? S.cfgTab : curSub(v), h = '#/' + v + (sub ? '/' + sub : '');
+  if (location.hash !== h) history.replaceState(null, '', h);
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
-  $('#segPerson').hidden = v !== 'panel'; $('#nav').hidden = v !== 'panel';
-  $('#controls').hidden = v === 'configurar';
+  $('#segPerson').hidden = !['inicio', 'graficas'].includes(v);
+  $('#controls').hidden = !['inicio', 'graficas', 'registrar'].includes(v);
   render(); scrollTo({ top: 0 });
+}
+// Pestañas de una página (Gráficas, Ahorros), con un número cuando hay algo pendiente
+function renderSubnav(p) {
+  const cur = curSub(p), d = S.data, lab = x => x[0] === 'pareja' ? `${pname('anderson')} vs ${pname('merlis')}` : x[1];
+  const badge = { cdat: () => { const n = d.cdat.filter(cdatVencido).length; return n ? `<span class="bd warn" title="Vencidos">${n}</span>` : ''; },
+    prestamos: () => { const n = prestActivos().length; return n ? `<span class="bd" title="Activos">${n}</span>` : ''; } };
+  $('#sub-' + p).innerHTML = subsOf(p).map(x => `<button data-sub="${x[0]}" role="tab" aria-pressed="${x[0] === cur}">${esc(lab(x))}${badge[x[0]]?.() || ''}</button>`).join('');
+  return cur;
 }
 
 function keepFocus(fn) {
@@ -1392,18 +1462,25 @@ function render() {
   $('#monthStatus').innerHTML = miss.length
     ? `<span class="status" style="padding:0;background:none"><i style="background:var(--warning)"></i></span>${i > S.complete ? 'Mes en curso' : 'Incompleto'} · faltan <b>${esc(miss.slice(0, 4).join(', '))}${miss.length > 4 ? '…' : ''}</b>`
     : `<span class="status" style="padding:0;background:none"><i style="background:var(--good)"></i></span>Mes completo`;
-  if (S.view === 'panel') {
-    const sec = S.data.meta.secciones || {};
-    for (const id of Store.SECCIONES) { const el = document.getElementById(id); if (el) el.hidden = sec[id] === false; const a = document.querySelector(`#nav a[href="#${id}"]`); if (a) a.hidden = sec[id] === false; }
+  document.querySelectorAll('#views button').forEach(b => b.hidden = !pageOn(b.dataset.v));
+  if (S.view === 'inicio') {
     const inc = $('#income'); inc.readOnly = p === 'hogar'; inc.title = p === 'hogar' ? 'Es la suma de los dos. Cambia el ingreso eligiendo a cada persona.' : '';
-    const run = (id, f) => { if (sec[id] !== false) f(); };
     renderHero(p, i); renderInsights(p, i);
-    run('tendencia', () => renderTrend(p)); run('composicion', () => renderComp(p, i)); run('pareja', () => renderPair(i));
-    run('metas', () => renderMetas(i)); run('calor', () => renderHeat(p, i)); run('servicios', () => renderSvc(p, i)); run('deudas', renderDebts); run('ahorros', renderSavings); run('carro', renderCar); run('datos', () => renderTable(p, i));
+    $('#metas').hidden = !secOn('metas'); if (secOn('metas')) renderMetas(i);
+    if (p === 'hogar') $('#tLeft').innerHTML = incomeOf('hogar') ? $('#tLeft').innerHTML : 'Escribe el ingreso de cada uno (elige Anderson o Merlis arriba).';
+  } else if (S.view === 'graficas') {
+    const cur = renderSubnav('graficas');
+    for (const [id] of SUBS.graficas) $('#' + id).hidden = id !== cur;
+    ({ tendencia: () => renderTrend(p), composicion: () => renderComp(p, i), pareja: () => renderPair(i), calor: () => renderHeat(p, i), servicios: () => renderSvc(p, i), datos: () => renderTable(p, i) })[cur]?.();
     $('#compSub').textContent = `${PEOPLE[p]} · ${mLabel(m)} · la variación es frente al mes anterior`;
     $('#pairSub').textContent = mLabel(m);
-    if (p === 'hogar') $('#tLeft').innerHTML = incomeOf('hogar') ? $('#tLeft').innerHTML : 'Escribe el ingreso de cada uno (elige Anderson o Merlis arriba).';
-  } else if (S.view === 'registrar') keepFocus(renderReg);
+  } else if (S.view === 'ahorros') {
+    const cur = renderSubnav('ahorros');
+    document.querySelectorAll('#v-ahorros .pane').forEach(e => e.hidden = e.dataset.sub !== cur);
+    keepFocus(renderSavings);
+  } else if (S.view === 'deudas') keepFocus(() => { renderDebts(); $('#abonosBody').innerHTML = abonosCfg(); });
+  else if (S.view === 'carro') keepFocus(() => { renderCar(); $('#vencBody').innerHTML = vencCfg(); });
+  else if (S.view === 'registrar') keepFocus(renderReg);
   else if (S.view === 'configurar') keepFocus(renderCfg);
 }
 
@@ -1679,7 +1756,7 @@ function renderInsights(p, i) {
     r.v.forEach((v, k) => { if (v >= med * 4 && v - med > 300000) out.push(['?', `Revisa este dato: <b>${esc(r.cat)}</b> en <b>${mLabel(ms[k])}</b> tiene <b>${money(v)}</b>, cuando lo normal es ${money(med)}.${Math.abs(v / med - 10) < 0.5 ? ' ¿Un cero de más?' : ''}`]); });
   }
   for (const p of prestActivos()) { const r = prestCalc(p), u = r.ultimo; if (u && !u.pag && (new Date(todayIso() + 'T00:00') - new Date(u.fecha + 'T00:00')) / 86400000 <= 10) out.unshift(['⚠', `<b>${esc(p.persona)}</b> no pagó en el corte del ${fIso(u.fecha)}: se le sumaron ${money(u.it)} de interés y ahora debe <b>${money(r.saldo)}</b>.`]); }
-  for (const c of S.data.cdat.filter(cdatVencido)) out.unshift(['⏳', `Venció un CDAT de <b>${money(+c.capital)}</b> el ${fIso(c.fin)}: renuévalo o retíralo en <b>Configurar → CDAT</b>.`]);
+  for (const c of S.data.cdat.filter(cdatVencido)) out.unshift(['⏳', `Venció un CDAT de <b>${money(+c.capital)}</b> el ${fIso(c.fin)}: renuévalo o retíralo en <a href="#/ahorros/cdat"><b>Ahorros → CDAT</b></a>.`]);
   const miss = missing(p, i);
   if (miss.length) out.push(['!', `Faltan por registrar en ${MES[m.m - 1]}: <b>${esc(miss.join(', '))}</b> (tenían valor el mes anterior).`]);
   $('#insights').innerHTML = out.map(([ic, t], k) => `<div class="ins" style="animation-delay:${k * 60}ms"><span class="ic">${ic}</span><span>${t}</span></div>`).join('');
@@ -1908,8 +1985,8 @@ function renderSavings() {
     <div><div class="lab">Total ahorrado <small>(con ${enP || conA ? 'CDAT y préstamos' : 'CDAT'})</small></div><div class="v tot">${money(tot + enC + enP)}</div><small>${tot + enC + enP ? pct((enC + enP) / (tot + enC + enP)) + ' está invertido' : ''}</small></div>`;
   $('#ahSum').classList.toggle('c4', !!(enP || conA));
   const ps = [...S.data.prestamos].sort((a, b) => (prestCalc(a).estado === 'activo' ? 0 : 1) - (prestCalc(b).estado === 'activo' ? 0 : 1) || (b.fecha || '').localeCompare(a.fecha || ''));
-  $('#prestC').hidden = !ps.length;
-  $('#prestSub').textContent = `${act.length} ${act.length === 1 ? 'activo' : 'activos'} de ${ps.length} · les deben ${money(debenP)} · ganancia total ${money(sum(ps.map(p => prestCalc(p).ganado)))} · se registran en Configurar → Préstamos o en Registrar`;
+  $('#prestHead').innerHTML = prestCfg();
+  $('#prestSub').textContent = ps.length ? `${act.length} ${act.length === 1 ? 'activo' : 'activos'} de ${ps.length} · les deben ${money(debenP)} · ganancia total ${money(sum(ps.map(p => prestCalc(p).ganado)))}` : '';
   // Resumen por origen: lo prestado desde los ahorros y lo prestado con la tarjeta, cada uno con su ganancia
   const resumen = (lista, tj) => {
     if (!lista.length) return '';
@@ -1921,22 +1998,22 @@ function renderSavings() {
       <div><div class="lab">Rendimientos</div><div class="v tot">${money(gan)}</div><small>${tj ? 'ganancia por fuera de los ahorros' : `llegaron al bolsillo ${esc(rendBolsillo()?.nombre || 'Rendimientos')}`}${perd ? ` · ${money(perd)} no recuperado` : ''}</small></div></div></div>`;
   };
   $('#prestSum').innerHTML = resumen(ps.filter(p => !prestTarjeta(p)), false) + resumen(ps.filter(prestTarjeta), true);
-  $('#prest').innerHTML = ps.map(p => prestCard(p, false)).join('');
+  $('#prest').innerHTML = ps.length ? ps.map(p => prestCard(p, true)).join('') : '<p class="sub">Aún no hay préstamos.</p>';
   $('#pockets').innerHTML = m.pockets.map(x => `<div class="card pocket"><div class="label">Bolsillo ${esc(x.name.toLowerCase())}</div><div class="val">${money(x.value)}</div><div class="foot" style="color:var(--muted);font-size:12.5px">${pct(x.value / (tot || 1))} de lo disponible${how(x) ? '<br>' + how(x) : ''}${x.rendB && porLlegar ? `<br>Esperando <b>+${money(porLlegar)}</b> de rendimiento cuando venzan los CDAT` : ''}</div>${x.cdat || x.prest ? `<div class="pk-cdat">${x.cdat ? `<span>En CDAT <b>${money(x.cdat)}</b>${vence(x.id) ? ` <small>hasta ${fIso(vence(x.id))}</small>` : ''}</span>` : ''}${x.prest ? `<span>Prestado <b>${money(x.prest)}</b></span>` : ''}<span>${x.cdat && x.prest ? 'Total' : x.cdat ? 'Con CDAT' : 'Con lo prestado'} <b>${money(x.value + x.cdat + x.prest)}</b></span></div>` : ''}<div class="meter"><i style="width:${Math.max(0, x.value) / mx * 100}%"></i></div></div>`).join('') || '<div class="card sub">Agrega bolsillos en Configurar → Bolsillos.</div>';
   const pg = [...(S.data.pagosAhorro || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), bn = id => S.data.bolsillos.find(b => b.id === id)?.nombre || '—';
-  $('#ahPagosC').hidden = !pg.length;
   $('#ahPagosSub').textContent = `${pg.length} ${pg.length === 1 ? 'pago' : 'pagos'} · ${money(sum(pg.map(x => +x.valor || 0)))} en total · no cuentan como gasto del mes`;
   const dp = [...(S.data.depositos || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-  $('#ahDepC').hidden = !dp.length;
   $('#ahDepSub').textContent = `${dp.length} ${dp.length === 1 ? 'consignación' : 'consignaciones'} · ${money(sum(dp.map(x => +x.valor || 0)))} en total · por fuera del ahorro mensual`;
-  $('#ahDep').innerHTML = dp.map(x => `<div class="dep-r pg"><span style="color:var(--ink-2)">${fIso(x.fecha)}</span><b class="num" style="text-align:left">${money(+x.valor || 0)}</b><span class="note"><b>${esc(bn(x.bolsillo))}</b> · ${esc(x.motivo || '—')}</span></div>`).join('');
-  $('#ahPagos').innerHTML = pg.map(x => `<div class="dep-r pg"><span style="color:var(--ink-2)">${fIso(x.fecha)}</span><b class="num" style="text-align:left">${money(+x.valor || 0)}</b><span class="note"><b>${esc(bn(x.bolsillo))}</b> · ${esc(x.motivo || '—')}</span></div>`).join('');
+  $('#ahDep').innerHTML = dp.length ? roTable('depositos', dp, [['Fecha', x => fIso(x.fecha)], ['Bolsillo', x => esc(bn(x.bolsillo))], ['Motivo', x => esc(x.motivo || '—')], ['Valor', x => money(+x.valor || 0), 'num']]) : '<p class="sub">Aún no hay consignaciones.</p>';
+  $('#ahPagos').innerHTML = pg.length ? roTable('pagosAhorro', pg, [['Fecha', x => fIso(x.fecha)], ['Bolsillo', x => esc(bn(x.bolsillo))], ['Motivo', x => esc(x.motivo || '—') + (x.deuda ? ` <span class="pill">${esc(S.data.categorias.find(c => c.id === x.deuda)?.nombre || 'deuda')}</span>` : '')], ['Valor', x => money(+x.valor || 0), 'num']]) : '<p class="sub">Aún no hay pagos con ahorros.</p>';
+  $('#cdatBody').innerHTML = cdatCfg();
+  $('#bitBody').innerHTML = bitCfg();
   // CDAT
   const c = m.cdat, el = $('#cdat');
   if (c.length) {
     const rend = sum(c.map(x => x.rend));
     const ab = c.filter(x => x.estado === 'abierto'), venc = ab.filter(x => dIso(x.end) <= todayIso());
-    $('#cdatSub').innerHTML = `${c.length} renovaciones${ab.length ? ` · <b>${ab.length} ${ab.length === 1 ? 'abierto' : 'abiertos'}</b> por ${money(sum(ab.map(x => x.inicial)))}` : ''}${venc.length ? ` · <b style="color:var(--warning)">${venc.length === 1 ? '1 vencido' : venc.length + ' vencidos'}: renuévalo o retíralo en Configurar → CDAT</b>` : ''} · pasa el mouse por cada barra para ver el detalle`;
+    $('#cdatSub').innerHTML = `${c.length} renovaciones${ab.length ? ` · <b>${ab.length} ${ab.length === 1 ? 'abierto' : 'abiertos'}</b> por ${money(sum(ab.map(x => x.inicial)))}` : ''}${venc.length ? ` · <b style="color:var(--warning)">${venc.length === 1 ? '1 vencido' : venc.length + ' vencidos'}: renuévalo o retíralo en la tabla de arriba</b>` : ''} · pasa el mouse por cada barra para ver el detalle`;
     const u = c.at(-1);
     $('#cdatHero').innerHTML = `<div><div class="lab"><span class="sw" style="background:var(--rend)"></span> Rendimiento total ganado</div><div class="big">${money(rend)}</div><div class="lab">en ${c.length} renovaciones · desde ${MES3[c[0].start.getMonth()]} ${c[0].start.getFullYear()}</div></div>
       <div><div class="lab">Valor al cierre del último CDAT</div><div class="mid">${money(u.final)}</div><div class="lab">último periodo +${money(u.rend)} (${pct(u.rend / (u.inicial || 1), 2)})</div></div>`;
@@ -1954,10 +2031,7 @@ function renderSavings() {
     el.innerHTML = s + `<line class="bl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
     el.querySelectorAll('rect[data-n]').forEach(r => { const x = c[+r.dataset.n]; r.onmousemove = e => tip.show(e, `<div class="t">${fDate(x.start)} → ${fDate(x.end)}</div><div class="r"><span><span class="sw" style="background:var(--cap)"></span> Capital</span><span>${money(x.inicial)}</span></div><div class="r"><span><span class="sw" style="background:var(--rend)"></span> Rendimiento</span><span>${money(x.rend)}</span></div><div class="r tot"><span>Valor final</span><span>${money(x.final)}</span></div><div class="r"><span>Tasa del periodo</span><span>${pct(x.rend / x.inicial, 2)}</span></div>`); r.onmouseleave = () => tip.hide(); });
   } else { $('#cdatSub').textContent = 'Sin datos de CDAT.'; el.innerHTML = ''; $('#cdatHero').innerHTML = ''; }
-  const d = m.deposits;
-  $('#depSub').textContent = d.length ? `${d.length} ${d.length === 1 ? 'nota' : 'notas'} · solo apuntes, no cambian los saldos · clic para ver la nota completa` : 'Sin notas.';
-  $('#dep').innerHTML = [...d].sort((a, b) => b.date - a.date).map(x => `<div class="dep-r"><span style="color:var(--ink-2)">${fDate(x.date)}</span><b class="num" style="text-align:left">${money(x.value)}</b><span class="note">${esc(x.note || '—')}</span></div>`).join('');
-  $('#dep').querySelectorAll('.dep-r').forEach(r => r.onclick = () => r.classList.toggle('open'));
+
 }
 
 /* ===== Carro ===== */
@@ -1978,7 +2052,7 @@ function renderCar() {
       const n = Math.round((today - past[0].date) / DAY), paid = /pagad/i.test(past[0].note);
       st = paid ? ['serious', 'Registrar próxima fecha'] : ['critical', 'Vencido'];
       when = paid ? past[0].note : `Venció hace ${n} días`; foot = `Fecha registrada: ${fDate(past[0].date)}` + (paid ? ' · falta la próxima fecha' : ' · no hay renovación registrada');
-    } else { st = ['muted', 'Sin fecha']; when = '—'; foot = 'Agrégala en Configurar → Vencimientos'; }
+    } else { st = ['muted', 'Sin fecha']; when = '—'; foot = 'Agrégala abajo, en Fechas de vencimiento'; }
     return { c, st, when, foot, prog, order: st[0] === 'critical' ? 0 : st[0] === 'serious' ? 1 : st[0] === 'warning' ? 2 : st[0] === 'good' ? 3 : 4, next: fut[0]?.date || 0 };
   }).sort((a, b) => a.order - b.order || a.next - b.next);
   const ICON = { critical: '✕', serious: '!', warning: '⏳', good: '✓', muted: '–' };
@@ -2466,10 +2540,9 @@ function prestCard(p, cfg) {
 }
 function prestCfg() {
   const d = S.data, rb = esc(rendBolsillo()?.nombre || 'Rendimientos');
-  const ps = [...d.prestamos].sort((a, b) => (prestCalc(a).estado === 'activo' ? 0 : 1) - (prestCalc(b).estado === 'activo' ? 0 : 1) || (b.fecha || '').localeCompare(a.fecha || ''));
-  let h = `<h3>Préstamos</h3><p class="sub">Plata que ustedes le prestan a alguien. Se dice de qué bolsillos sale (puede ser de varios) y el <b>interés mensual</b>. El interés es por adelantado: desde el día del préstamo debe capital + interés. En cada corte (el mismo día de cada mes), a lo que siga debiendo se le suma otra vez el interés. Si un pago llega después del corte, la app pregunta si se perdona el interés de la demora. Lo que pague primero <b>devuelve la plata a los bolsillos</b>; cuando se recupera lo prestado, el resto es ganancia y va a <b>${rb}</b>. Si la plata salió de una <b>tarjeta de crédito</b>, la app lleva igual la cuenta (interés, pagos y ganancia) pero no toca los ahorros: ni al prestar, ni con los pagos, ni con la ganancia. Los préstamos y sus pagos no se editan: si algo quedó mal, se elimina y se crea de nuevo.</p>
-    <div class="pacts" style="margin:12px 0"><button class="btn primary" data-prestnew>+ Nuevo préstamo</button>${prestActivos().length ? '<button class="btn" data-prestpago>+ Registrar un pago</button>' : ''}</div>`;
-  return h + (ps.length ? `<div class="grid g-2">${ps.map(p => prestCard(p, true)).join('')}</div>` : '<p class="sub">Aún no hay préstamos.</p>');
+  let h = `<h3>Préstamos</h3><details class="how"><summary>¿Cómo funciona?</summary><p class="sub">Plata que ustedes le prestan a alguien. Se dice de qué bolsillos sale (puede ser de varios) y el <b>interés mensual</b>. El interés es por adelantado: desde el día del préstamo debe capital + interés. En cada corte (el mismo día de cada mes), a lo que siga debiendo se le suma otra vez el interés. Si un pago llega después del corte, la app pregunta si se perdona el interés de la demora. Lo que pague primero <b>devuelve la plata a los bolsillos</b>; cuando se recupera lo prestado, el resto es ganancia y va a <b>${rb}</b>. Si la plata salió de una <b>tarjeta de crédito</b>, la app lleva igual la cuenta (interés, pagos y ganancia) pero no toca los ahorros: ni al prestar, ni con los pagos, ni con la ganancia. Los préstamos y sus pagos no se editan: si algo quedó mal, se elimina y se crea de nuevo.</p></details>
+    <div class="pacts" style="margin:12px 0 16px"><button class="btn primary" data-prestnew>+ Nuevo préstamo</button>${prestActivos().length ? '<button class="btn" data-prestpago>+ Registrar un pago</button>' : ''}</div>`;
+  return h;
 }
 function gMeta(g, v) {
   const mi = metaInfo(g, v); if (!mi) return '';
@@ -2500,10 +2573,10 @@ async function addCategory(gid) {
 
 /* ===== Configurar ===== */
 const CFG = [
-  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['deudas', 'Deudas'], ['bolsillos', 'Bolsillos de ahorro'], ['depositos', 'Consignaciones'], ['pagosAhorro', 'Pagos con ahorros'],
-  ['cdat', 'CDAT'], ['prestamos', 'Préstamos'], ['consignaciones', 'Bitácora'], ['vencimientos', 'Vencimientos del carro'], ['secciones', 'Secciones del panel'], ['archivo', 'Archivo y respaldos']
+  ['categorias', 'Categorías'], ['grupos', 'Grupos (secciones)'], ['personas', 'Personas'], ['deudas', 'Deudas'], ['bolsillos', 'Bolsillos de ahorro'],
+  ['secciones', 'Páginas visibles'], ['archivo', 'Archivo y respaldos']
 ];
-const SEC_LABEL = { metas: 'Metas y presupuestos', tendencia: 'Tendencia mensual', composicion: '¿En qué se va la plata?', pareja: 'Anderson vs Merlis', calor: 'Mapa de calor', servicios: 'Servicios públicos', deudas: 'Deudas', ahorros: 'Ahorros e inversión', carro: 'Carro: vencimientos', datos: 'Tabla de datos' };
+const SEC_LABEL = { metas: 'Metas y presupuestos', tendencia: 'Tendencia mensual', composicion: '¿En qué se va la plata?', pareja: 'Anderson vs Merlis', calor: 'Mapa de calor', servicios: 'Servicios públicos', deudas: 'Deudas', ahorros: 'Ahorros e inversión (bolsillos, CDAT, préstamos)', carro: 'Carro', datos: 'Tabla de datos' };
 function field(col, it, f) {
   const k = `${col}|${it.id}|${f.k}`, v = it[f.k];
   if (f.type === 'money') return `<input class="money-in" data-k="${k}" value="${v ? num(v) : ''}" inputmode="numeric" placeholder="${f.ph || '0'}">`;
@@ -2560,7 +2633,7 @@ function cdatCfg() {
   const dias = f => Math.round((new Date(f + 'T00:00') - new Date(hoy + 'T00:00')) / 86400000);
   const est = c => c.estado === 'abierto' ? (cdatVencido(c) ? '<span class="pill warn">Vencido</span>' : `<span class="pill ok">Abierto</span><small>vence en ${dias(c.fin)} días${+c.rendimiento ? ' · el rendimiento llega ese día' : ''}</small>`)
     : c.estado === 'renovado' ? '<span class="pill">Renovado</span>' : c.estado === 'retirado' ? '<span class="pill">Retirado</span>' : '<span class="pill alt">Registro</span>' + (c.fin && c.fin > hoy && +c.rendimiento ? '<small>el rendimiento llega al vencer</small>' : '');
-  let h = `<h3>CDAT</h3><p class="sub">Al abrir un CDAT se dice de qué bolsillos sale la plata (ej. ${money(1000000)} de Casa y ${money(300000)} de Carro): ese valor se resta de cada bolsillo mientras está invertido. Al vencer aparecen dos botones: <b>Renovar</b> (mismo plazo desde el vencimiento; pide el rendimiento del nuevo) o <b>Retirar</b> (el capital vuelve a cada bolsillo). En los dos casos el rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>. Al renovar, lo que rindió se puede <b>reinvertir</b>: Rendimientos lo aporta al nuevo CDAT. Los CDAT no se editan: si uno quedó mal, elimínenlo y créenlo de nuevo. Los que ya vencieron cuando se anotan, y los de antes de este cambio, son <b>registro</b>: no sacan plata de los bolsillos, pero su rendimiento sí suma a <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b> desde que vencen.</p>
+  let h = `<h3>CDAT</h3><details class="how"><summary>¿Cómo funciona?</summary><p class="sub">Al abrir un CDAT se dice de qué bolsillos sale la plata (ej. ${money(1000000)} de Casa y ${money(300000)} de Carro): ese valor se resta de cada bolsillo mientras está invertido. Al vencer aparecen dos botones: <b>Renovar</b> (mismo plazo desde el vencimiento; pide el rendimiento del nuevo) o <b>Retirar</b> (el capital vuelve a cada bolsillo). En los dos casos el rendimiento va al bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b>. Al renovar, lo que rindió se puede <b>reinvertir</b>: Rendimientos lo aporta al nuevo CDAT. Los CDAT no se editan: si uno quedó mal, elimínenlo y créenlo de nuevo. Los que ya vencieron cuando se anotan, y los de antes de este cambio, son <b>registro</b>: no sacan plata de los bolsillos, pero su rendimiento sí suma a <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b> desde que vencen.</p></details>
     <div style="margin:12px 0"><button class="btn primary" data-cdatnew>+ Nuevo CDAT</button></div>`;
   if (!rs.length) return h + '<p class="sub">Aún no hay CDAT.</p>';
   h += `<table class="et ro cdt"><thead><tr><th>Apertura</th><th>Vencimiento</th><th>Capital</th><th>Rendimiento</th><th>De dónde salió</th><th>Estado</th><th></th></tr></thead><tbody>`;
@@ -2573,6 +2646,24 @@ function cdatCfg() {
       <td class="acts">${cdatVencido(c) ? `<button class="btn sm primary" data-renovar="${c.id}">Renovar</button><button class="btn sm" data-retirar="${c.id}">Retirar</button>` : ''}<button class="del" data-del="cdat|${c.id}" title="Eliminar">🗑</button></td></tr>`;
   }
   return h + '</tbody></table>';
+}
+/* Ahorros → Bitácora */
+function bitCfg() {
+  const d = S.data;
+  return `<h3>Bitácora</h3><p class="sub">Notas sueltas con fecha y valor para llevar registro de lo que pasa con los ahorros. Son solo apuntes: <b>no cambian ningún saldo</b> (para meter plata a un bolsillo usen Consignaciones).</p>` + table('consignaciones', [...d.consignaciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.consignaciones);
+}
+/* Deudas → Abonos extra */
+function abonosCfg() {
+  const d = S.data, cs = debtCats();
+  return `<h3>Abonos extra a capital</h3><p class="sub">Pagos por fuera de la cuota mensual. Suman al total pagado y al capital de la deuda, pero no al gasto del mes.</p>` + (cs.length ? table('abonos', [...d.abonos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.abonos) : '<p class="sub">No hay deudas.</p>');
+}
+/* Carro → Fechas de vencimiento */
+function vencCfg() {
+  const d = S.data; let h;
+    h = `<h3>Fechas de vencimiento</h3><p class="sub">Cada concepto puede tener varias fechas (una por año). Si en la nota escribes «Pagado…», el panel lo toma como pagado.</p><table class="et"><thead><tr><th>Concepto</th><th>Fechas</th><th></th></tr></thead><tbody>`;
+    for (const v of d.vencimientos) h += `<tr><td style="width:220px"><input type="text" data-k="vencimientos|${v.id}|tipo" value="${esc(v.tipo)}"></td><td><div class="fechas">${(v.fechas || []).map((f, n) => `<span class="f"><input type="date" data-k="venc|${v.id}|${n}|fecha" value="${esc(f.fecha)}"><input type="text" class="nota" data-k="venc|${v.id}|${n}|nota" value="${esc(f.nota || '')}" placeholder="Nota"><button class="x" data-delf="${v.id}|${n}" title="Quitar fecha">×</button></span>`).join('')}<button class="link" data-addf="${v.id}">+ fecha</button></div></td><td class="acts"><button class="del" data-del="vencimientos|${v.id}" title="Eliminar">🗑</button></td></tr>`;
+    h += `</tbody></table><div style="margin-top:12px"><button class="btn" data-add="vencimientos">+ Agregar concepto</button></div>`;
+  return h;
 }
 function renderCfg() {
   const t = S.cfgTab, d = S.data;
@@ -2588,30 +2679,17 @@ function renderCfg() {
   if (t === 'personas') h = `<h3>Personas</h3><p class="sub">Por ahora la app maneja a las dos personas del hogar. El ingreso alimenta el indicador «¿Cuánto queda?».</p>` + table('personas', d.personas, FIELDS.personas, { noAdd: true, noDel: true });
   if (t === 'bolsillos') h = `<h3>Bolsillos de ahorro</h3><p class="sub">El saldo se calcula solo y no se edita a mano: <b>consignaciones</b> (la primera suele ser el «Saldo de partida») + lo que registren cada mes en la categoría de ahorro de la que <b>se alimenta</b> (desde el mes de <b>Aportes desde</b>) − lo que paguen con el bolsillo − lo que esté en un CDAT. El bolsillo <b>${esc(rendBolsillo()?.nombre || 'Rendimientos')}</b> recibe los rendimientos de los CDAT y no se puede eliminar. <b>Ligado al carro</b>: al pagar con él, el motivo se elige de los vencimientos del carro y la fecha se actualiza sola. <b>Paga la deuda</b>: al pagar con él, se propone la cuota de esa deuda (ej. el ahorro de la casa paga la cuota de la casa), y en Registrar aparece «Pagar con ahorro» junto a la deuda.</p>` + table('bolsillos', d.bolsillos, FIELDS.bolsillos)
     + `<div class="pk-now">${S.model.pockets.map(p => `<span><b>${esc(p.name)}</b> hoy: ${money(p.value)}</span>`).join('')}</div>`;
-  if (t === 'pagosAhorro') h = `<h3>Pagos con ahorros</h3><p class="sub">Todo lo que se ha pagado con un bolsillo. Se agregan desde Registrar (o con el botón de abajo). No se editan: si uno quedó mal, elimínenlo y créenlo de nuevo. Eliminar un pago no cambia los vencimientos del carro.</p>`
-    + (d.pagosAhorro.length ? roTable('pagosAhorro', [...d.pagosAhorro].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), [['Fecha', x => fIso(x.fecha)], ['Bolsillo', x => esc(d.bolsillos.find(b => b.id === x.bolsillo)?.nombre || '—')], ['Motivo', x => esc(x.motivo || '—') + (x.deuda ? ` <span class="pill">${esc(d.categorias.find(c => c.id === x.deuda)?.nombre || 'deuda')}</span>` : '')], ['Valor', x => money(+x.valor || 0), 'num']]) : '<p class="sub">Aún no hay pagos.</p>')
-    + `<div style="margin-top:12px"><button class="btn" data-pago>+ Pagar algo con un ahorro</button></div>`;
   if (t === 'deudas') {
     const cs = debtCats();
-    h = `<h3>Deudas</h3><p class="sub">Son las categorías de los grupos marcados como <b>Es de deudas</b> (pestaña Grupos). En el panel cada una muestra el <b>total pagado</b> en todo el tiempo. Lo demás es opcional: con el <b>valor del préstamo</b> se ve el capital pagado y el saldo aproximado; con el <b>número de cuotas</b>, cuántas faltan. <b>Contar desde</b> marca desde qué mes se cuenta. Si la deuda ya venía corriendo y no tienen los intereses de las cuotas viejas, pongan como valor del préstamo <b>lo que deben hoy</b> y en Contar desde <b>este mes</b>: así el capital y el saldo salen exactos de aquí en adelante. Con la <b>tasa</b> y el valor del préstamo, la app estima los intereses de cada cuota (saldo × tasa del mes) y los propone en Registrar; si el extracto dice otro valor, escríbanlo ahí. Con el <b>día de corte</b> y el <b>día límite de pago</b>, el panel avisa cuando se acercan. Con la <b>cuota fija del banco</b>, lo que registren por encima de ella se cuenta como pagado de más y va a capital; con la tasa y el valor del préstamo, el panel recalcula cuántas cuotas faltan (si el banco <b>reduce el número de cuotas</b>, como ICETEX) o cuánto queda la cuota (si <b>reduce el valor de la cuota</b>). Una cuota también se puede pagar con un bolsillo de ahorro: suma a la deuda como si la hubieran registrado, pero no cuenta como gasto del mes.</p>`
-      + (cs.length ? cs.map(debtCfgCard).join('') : '<p class="sub">Ningún grupo está marcado como de deudas.</p>')
-      + `<h3 style="margin-top:26px">Abonos extra a capital</h3><p class="sub">Pagos por fuera de la cuota mensual. Suman al total pagado y al capital de la deuda, pero no al gasto del mes.</p>`
-      + (cs.length ? table('abonos', [...d.abonos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.abonos) : '');
-  }
-  if (t === 'depositos') h = `<h3>Consignaciones</h3><p class="sub">Plata que entra a un bolsillo por fuera del ahorro mensual: prima, bono, una venta… Cada una dice a qué bolsillo va y por qué. Se agregan con el botón (o desde Registrar). No se editan: si una quedó mal, elimínenla y créenla de nuevo.</p>`
-    + (d.depositos.length ? roTable('depositos', [...d.depositos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), [['Fecha', x => fIso(x.fecha)], ['Bolsillo', x => esc(d.bolsillos.find(b => b.id === x.bolsillo)?.nombre || '—')], ['Motivo', x => esc(x.motivo || '—')], ['Valor', x => money(+x.valor || 0), 'num']]) : '<p class="sub">Aún no hay consignaciones.</p>')
-    + `<div style="margin-top:12px"><button class="btn" data-consig>+ Consignar a un ahorro</button></div>`;
-  if (t === 'cdat') h = cdatCfg();
-  if (t === 'prestamos') h = prestCfg();
-  if (t === 'consignaciones') h = `<h3>Bitácora</h3><p class="sub">Notas sueltas con fecha y valor para llevar registro de lo que pasa con los ahorros. Son solo apuntes: <b>no cambian ningún saldo</b> (para meter plata a un bolsillo usen Consignaciones).</p>` + table('consignaciones', [...d.consignaciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')), FIELDS.consignaciones);
-  if (t === 'vencimientos') {
-    h = `<h3>Vencimientos del carro</h3><p class="sub">Cada concepto puede tener varias fechas (una por año). Si en la nota escribes «Pagado…», el panel lo toma como pagado.</p><table class="et"><thead><tr><th>Concepto</th><th>Fechas</th><th></th></tr></thead><tbody>`;
-    for (const v of d.vencimientos) h += `<tr><td style="width:220px"><input type="text" data-k="vencimientos|${v.id}|tipo" value="${esc(v.tipo)}"></td><td><div class="fechas">${(v.fechas || []).map((f, n) => `<span class="f"><input type="date" data-k="venc|${v.id}|${n}|fecha" value="${esc(f.fecha)}"><input type="text" class="nota" data-k="venc|${v.id}|${n}|nota" value="${esc(f.nota || '')}" placeholder="Nota"><button class="x" data-delf="${v.id}|${n}" title="Quitar fecha">×</button></span>`).join('')}<button class="link" data-addf="${v.id}">+ fecha</button></div></td><td class="acts"><button class="del" data-del="vencimientos|${v.id}" title="Eliminar">🗑</button></td></tr>`;
-    h += `</tbody></table><div style="margin-top:12px"><button class="btn" data-add="vencimientos">+ Agregar concepto</button></div>`;
+    h = `<h3>Deudas</h3><p class="sub">Los abonos extra a capital se registran en la página <a href="#/deudas">Deudas</a>. Son las categorías de los grupos marcados como <b>Es de deudas</b> (pestaña Grupos). En el panel cada una muestra el <b>total pagado</b> en todo el tiempo. Lo demás es opcional: con el <b>valor del préstamo</b> se ve el capital pagado y el saldo aproximado; con el <b>número de cuotas</b>, cuántas faltan. <b>Contar desde</b> marca desde qué mes se cuenta. Si la deuda ya venía corriendo y no tienen los intereses de las cuotas viejas, pongan como valor del préstamo <b>lo que deben hoy</b> y en Contar desde <b>este mes</b>: así el capital y el saldo salen exactos de aquí en adelante. Con la <b>tasa</b> y el valor del préstamo, la app estima los intereses de cada cuota (saldo × tasa del mes) y los propone en Registrar; si el extracto dice otro valor, escríbanlo ahí. Con el <b>día de corte</b> y el <b>día límite de pago</b>, el panel avisa cuando se acercan. Con la <b>cuota fija del banco</b>, lo que registren por encima de ella se cuenta como pagado de más y va a capital; con la tasa y el valor del préstamo, el panel recalcula cuántas cuotas faltan (si el banco <b>reduce el número de cuotas</b>, como ICETEX) o cuánto queda la cuota (si <b>reduce el valor de la cuota</b>). Una cuota también se puede pagar con un bolsillo de ahorro: suma a la deuda como si la hubieran registrado, pero no cuenta como gasto del mes.</p>`
+      + (cs.length ? cs.map(debtCfgCard).join('') : '<p class="sub">Ningún grupo está marcado como de deudas.</p>');
   }
   if (t === 'secciones') {
-    h = `<h3>Secciones del panel</h3><p class="sub">Oculta lo que no les interesa ver. Los datos no se borran.</p><div class="row-tog"><span>Nombre de la app</span><input type="text" data-k="meta|nombre" value="${esc(d.meta.nombre || '')}" style="border:1px solid var(--grid);background:var(--surface-2);border-radius:8px;padding:6px 10px;min-width:240px"></div>`;
-    for (const s of Store.SECCIONES) h += `<div class="row-tog"><span>${SEC_LABEL[s]}</span><label class="switch"><input type="checkbox" data-k="sec|${s}" ${d.meta.secciones?.[s] === false ? '' : 'checked'}><i></i></label></div>`;
+    h = `<h3>Páginas visibles</h3><p class="sub">Oculta las páginas o gráficas que no usen. Los datos no se borran.</p><div class="row-tog"><span>Nombre de la app</span><input type="text" data-k="meta|nombre" value="${esc(d.meta.nombre || '')}" style="border:1px solid var(--grid);background:var(--surface-2);border-radius:8px;padding:6px 10px;min-width:240px"></div>`;
+    for (const [g, ids] of [['Páginas', ['ahorros', 'deudas', 'carro']], ['Inicio', ['metas']], ['Gráficas', ['tendencia', 'composicion', 'pareja', 'calor', 'servicios', 'datos']]]) {
+      h += `<div class="comp-h" style="margin-top:18px">${g}</div>`;
+      for (const s of ids) h += `<div class="row-tog"><span>${SEC_LABEL[s]}</span><label class="switch"><input type="checkbox" data-k="sec|${s}" ${d.meta.secciones?.[s] === false ? '' : 'checked'}><i></i></label></div>`;
+    }
   }
   if (t === 'archivo') {
     h = `<h3>Archivo y respaldos</h3><p class="sub">${S.mode === 'folder' ? `Conectado a la carpeta <b>«${esc(Folder.name)}»</b>. Antes del primer guardado de cada día se crea un respaldo en <code>respaldos/</code> (se guardan los últimos 60).` : 'Sin carpeta conectada: los cambios se guardan descargando el JSON.'}</p>
@@ -2681,7 +2759,7 @@ function removeNow(col, id) {
 }
 async function cfgAction(b) {
   const d = S.data;
-  if (b.dataset.tab) { S.cfgTab = b.dataset.tab; return renderCfg(); }
+  if (b.dataset.tab) return go('configurar', b.dataset.tab);
   if (b.dataset.addcat) return addCategory(b.dataset.addcat);
   if (b.hasAttribute('data-pago')) return pagoForm();
   if (b.hasAttribute('data-consig')) return consigForm();
@@ -2762,10 +2840,16 @@ async function cfgAction(b) {
 }
 
 /* ===== Eventos ===== */
-$('#views').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
+$('#views').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v, b.dataset.v === 'configurar' ? S.cfgTab : curSub(b.dataset.v)); };
+document.addEventListener('click', e => { const b = e.target.closest('.subnav button'); if (b) go(S.view, b.dataset.sub); });
+// Ahorros, Deudas y Carro usan los mismos botones y casillas que Configurar
+for (const id of ['#v-ahorros', '#v-deudas', '#v-carro']) {
+  $(id).addEventListener('change', e => cfgChange(e.target));
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('.subnav')) cfgAction(b); });
+}
 $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
 $('#sbSave').onclick = saveStaged; $('#sbDiscard').onclick = discardStaged;
-$('#btnPrint').onclick = () => { if (S.view !== 'panel') setView('panel'); setTimeout(print, 300); };
+$('#btnPrint').onclick = () => print();
 $('#btnCsv').onclick = exportCsv;
 $('#btnMe').onclick = () => gate('who');
 $('#save').onclick = () => { if (S.mode === 'download') downloadJson(); };
@@ -2868,7 +2952,7 @@ addEventListener('keydown', e => {
   }
   if (e.target.matches('input, select, textarea') || $('#dlg').open || !$('#gate').hidden) return;
   if (e.key === 'ArrowLeft') setMonth(S.mi - 1); else if (e.key === 'ArrowRight') setMonth(S.mi + 1);
-  else if (S.view === 'panel' && e.key === '1') setPerson('hogar'); else if (S.view === 'panel' && e.key === '2') setPerson('anderson'); else if (S.view === 'panel' && e.key === '3') setPerson('merlis');
+  else if (!$('#segPerson').hidden && e.key === '1') setPerson('hogar'); else if (!$('#segPerson').hidden && e.key === '2') setPerson('anderson'); else if (!$('#segPerson').hidden && e.key === '3') setPerson('merlis');
   else if (e.key.toLowerCase() === 't') $('#btnTheme').click();
 });
 addEventListener('beforeunload', e => { if (S.staged.length) { e.preventDefault(); e.returnValue = ''; return; } if (S.pending.length || S.saving) { save(); e.preventDefault(); e.returnValue = ''; } });
@@ -2876,8 +2960,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 setInterval(pollRemote, 15000);
 setInterval(updStatus, 30000);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
-const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
-document.querySelectorAll('#v-panel section').forEach(s => io.observe(s));
 const th = LS.getItem('gp.theme'); if (th) document.documentElement.dataset.theme = th;
 
 /* ===== Nube: mini-app (PC y celular) con Microsoft Graph =====
@@ -3030,7 +3112,7 @@ const CLOUD = (() => {
 
   /* --- Arranque --- */
   async function boot() {
-    setView(S.view);
+    if (!fromHash()) setView(S.view);
     if (!CFG.clientId || /^__/.test(CFG.clientId)) return screen('config');
     Object.assign(Folder, Graph); Object.defineProperty(Folder, 'name', { get: () => loc?.name || '' });
     pickFolder = () => screen('folder');
@@ -3079,7 +3161,7 @@ const CLOUD = (() => {
 /* ===== Arranque ===== */
 (async () => {
   if (typeof CLOUD !== 'undefined') return CLOUD.boot();
-  setView(S.view);
+  if (!fromHash()) setView(S.view);
   if (SANDBOXED) return gate('preview');
   const h = await db.get('dir');
   if (S.data) return;
